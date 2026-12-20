@@ -63,6 +63,24 @@ Golden-set `q004` through strategy A, with the shared system prompt (*"...Be con
 
 **Strategy B on the same question:** skipped as designed: the manual is ~235,976 tokens vs. a 32,000-token limit.
 
+## 5. Without the manual, the model refuses easy questions and invents answers to hard ones
+
+First full run (`run_20261221-000152`), strategy A, 5 golden-set questions:
+
+| Question | Type | Strategy A answer | Verdict |
+|---|---|---|---|
+| q001 | simple | "I don't know" | Honest refusal |
+| q002 | multi_section | "I don't know" | Honest refusal |
+| q003 | calculation | Max tongue weight 500 lb, ~300-450 lb for a 3,000 lb trailer, within limit, **separate brakes "not required" under 3,000 lb** | Mostly right, one dangerous error: the manual recommends separate brakes above 1,000 lb (p.109) |
+| q004 | trap | 35 psi front / 32 psi rear | Invented (see findings 1, 4) |
+| q005 | unanswerable | "I don't know" | Correct |
+
+- The model's willingness to say "I don't know" is not tied to how hard the question is. It refused two simple lookups, then answered a harder calculation and the trap question with confidence.
+- q003 is the most dangerous pattern: an answer that is mostly correct earns trust, and the one wrong fact is a safety recommendation.
+- **Why it matters:** Scoring must be per fact, not pass/fail. That is why the golden set has `key_facts`. And "I don't know" on q005 only counts as a success if the system also answers the questions it *can* answer.
+
+Strategy B: all 5 skipped (manual too large for local context), as designed.
+
 ---
 
 ## Open questions

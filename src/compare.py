@@ -2,9 +2,7 @@
 import sys
 
 from golden_set import load_golden_set
-from strategies import full_context, no_context
-
-STRATEGIES = [no_context, full_context]
+from strategies import ALL as STRATEGIES
 
 
 def main():
