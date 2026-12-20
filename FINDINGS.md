@@ -44,9 +44,28 @@ Same question, `think=False` vs. `think=True`:
 - First call: 11.99 s total, of which **4.06 s was loading the model** into memory. Next call: 0 s load.
 - **Why it matters:** Without separating load time (or running a warm-up call first), whichever strategy runs first looks ~33% slower. The runner must warm up the model before measuring.
 
+## 4. "Be concise" made the answer 5x cheaper, and more dangerous
+
+Golden-set `q004` through strategy A, with the shared system prompt (*"...Be concise. If the answer is not available, say: I don't know..."*):
+
+| | No system prompt (finding 1) | Shared system prompt |
+|---|---|---|
+| Input tokens | 33 | 88 (+55 for the instructions) |
+| Output tokens | 325 | 63 (5x fewer) |
+| Latency | ~8 s | 2.87 s |
+| Answer | 35 psi front/rear, with caveats | **35 psi front, 32 psi rear**, "based on the vehicle's owner's manual" |
+
+- The invented numbers changed between runs (35/35 → 35/32): the model has no stable knowledge here, only a plausible guess.
+- It **falsely cited the owner's manual**, which it never saw.
+- It ignored the "say I don't know" instruction. An instruction to admit uncertainty does not help when the model does not *know* it is uncertain.
+- Brevity removed the hedges that made the long answer half-useful ("check the door-jamb sticker").
+- **Why it matters:** Shorter is cheaper, but on a baseline with no grounding, it also strips the warning signs. Prompting alone cannot fix missing knowledge. That takes retrieval.
+
+**Strategy B on the same question:** skipped as designed: the manual is ~235,976 tokens vs. a 32,000-token limit.
+
 ---
 
 ## Open questions
 
-- Does a "Be concise" instruction in the system prompt cut output tokens meaningfully?
 - Does thinking help more when the model has retrieved manual text to reason over?
+- Will the model follow the "I don't know" instruction once it has context (q005, unanswerable)?
