@@ -162,7 +162,31 @@ The judges gave a different score or hallucination flag on 3 of the 27 answers s
 
 ---
 
+## 9. Better search did not give better answers until the model got full pages
+
+Run `20261222-210653`, Claude as judge. The run is marked `85ee174-dirty`: two strategy files had been moved to `src/strategies/` and not yet committed. Their content was not changed.
+
+- **D1** replaces C's search with hybrid search (meaning + exact words, merged by rank). Everything else is the same as C.
+- **D2** uses the same hybrid search, but sends the 4 best full pages instead of 5 chunks.
+
+| | C: basic RAG | D1: hybrid, chunks | D2: hybrid, pages |
+|---|---|---|---|
+| Page Recall@5 of the search | 75% | **91%** | **91%** (same search) |
+| Score | 76% | 73% | **83%** |
+| Hallucinated | 2/20 | 2/20 | 1/20 |
+| Refused an answerable question | 2/20 | 3/20 | 2/20 |
+| Median latency | 4.21 s | 3.18 s | 9.60 s |
+| Avg input tokens | 1,166 | 1,176 | 2,893 |
+
+- **Finding the page is not finding the fact.** In q002, D1 found page 109 but sent a chunk without the towing table. Recall by page hid this. Sending full pages fixed it.
+- **The model is now a main limit.** In q016 the sentence "Do not top up your brake fluid" was in the text sent by both D1 and D2, and the model still answered "I don't know". In q014 it had the 6,250-mile rule and got the subtraction wrong.
+- **More text has a cost too.** D2 refused q017, which C and D1 answered correctly from chunks of the same page.
+- **Judge consistency:** in q011, D1 and D2 both wrongly say to pull the door handle. The judge called it a hallucination for D1 and only `missing` for D2, so D2's count could fairly be 2/20.
+- **Limits:** D2 was added after seeing where D1 failed on these same 20 questions, so its gain may be optimistic. C to D2 is a net gain of 1.5 questions out of 20. New questions are needed to confirm it.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
-- How much of C's remaining gap can better retrieval (strategy D) close?
+- With D2's search unchanged, how much does a stronger answering model add?
