@@ -8,8 +8,9 @@ from pydantic import BaseModel
 
 from golden_set import load_golden_set
 from llm import ask
+from llm_claude import CLAUDE_MODEL, ask_claude
 
-JUDGE_MODEL = "qwen3:8b"  # Same model that answered, for now (see the bias note)
+LOCAL_MODEL = "qwen3:8b"  # Same model that answered (see the bias note)
 REFUSAL = "i don't know based on the available information"
 NOT_AVAILABLE_FACT = "says the information is not available"
 
@@ -50,7 +51,7 @@ Set contradicts_reference to true if the candidate states anything that
 conflicts with the reference answer, even outside the key facts."""
 
 
-def judge_answer(item: dict, answer: str) -> dict:
+def judge_answer(item: dict, answer: str, use_claude: bool) -> dict:
     # Unanswerable questions have one implicit fact: admitting it
     facts = item["key_facts"] or [NOT_AVAILABLE_FACT]
 
@@ -66,8 +67,11 @@ def judge_answer(item: dict, answer: str) -> dict:
         facts="\n".join(f"- {f}" for f in facts),
         candidate=answer,
     )
-    result = ask(prompt, system=JUDGE_SYSTEM, model=JUDGE_MODEL,
-                 schema=Judgment.model_json_schema())
+    if use_claude:
+        result = ask_claude(prompt, schema=Judgment, system=JUDGE_SYSTEM)
+    else:
+        result = ask(prompt, system=JUDGE_SYSTEM, model=LOCAL_MODEL,
+                     schema=Judgment.model_json_schema())
     judgment = Judgment.model_validate_json(result.text)
 
     supported = sum(f.verdict == "supported" for f in judgment.facts)
@@ -77,13 +81,19 @@ def judge_answer(item: dict, answer: str) -> dict:
         "score": round(min(supported, len(facts)) / len(facts), 2),
         "hallucination": contradicted or judgment.contradicts_reference,
         "judgment": judgment.model_dump(),
+        "judge_cost_usd": result.cost_usd,
     }
 
 
 def main():
     run_file = Path(sys.argv[1])
+    use_claude = "--claude" in sys.argv
+    judge_model = CLAUDE_MODEL if use_claude else LOCAL_MODEL
+    # Separate file per judge, so the two can be compared
+    prefix = "judged_claude_" if use_claude else "judged_"
+    total_cost = 0.0
     golden = {item["id"]: item for item in load_golden_set()}
-    out_file = run_file.with_name(run_file.name.replace("run_", "judged_", 1))
+    out_file = run_file.with_name(run_file.name.replace("run_", prefix, 1))
 
     with run_file.open(encoding="utf-8") as src, out_file.open("w", encoding="utf-8") as out:
         for line in src:
@@ -96,18 +106,20 @@ def main():
                 grade = {"status": "error", "score": None, "hallucination": None}
             else:
                 try:
-                    grade = judge_answer(item, record["answer"])
+                    grade = judge_answer(item, record["answer"], use_claude)
                 except Exception as e:
                     # A broken judgment should not stop the run
                     grade = {"status": "judge_error", "score": None,
                              "hallucination": None, "error": repr(e)}
 
-            record["grade"] = {**grade, "judge_model": JUDGE_MODEL}
+            record["grade"] = {**grade, "judge_model": judge_model}
+            total_cost += grade.get("judge_cost_usd", 0)
             print(f"{record['strategy']} {record['question_id']}: {grade['status']}, "
                   f"score={grade['score']}, hallucination={grade['hallucination']}")
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     print(f"\nSaved grades to {out_file}")
+    print(f"Judge cost: ${total_cost:.4f}")
 
 
 if __name__ == "__main__":
