@@ -19,7 +19,7 @@ class LLMResult:
 
 
 def ask(prompt: str, system: str | None = None, model: str = DEFAULT_MODEL,
-        think: bool = False, num_ctx: int = 8192) -> LLMResult:
+        think: bool = False, num_ctx: int = 8192, schema: dict | None = None) -> LLMResult:
     messages = []
     if system:
         messages.append({"role": "system", "content": system})
@@ -30,6 +30,7 @@ def ask(prompt: str, system: str | None = None, model: str = DEFAULT_MODEL,
         model=model,
         messages=messages,
         think=think,  # Turn the model's "thinking" on or off
+        format=schema,  # Optional JSON schema: forces structured output
         options={
             "num_ctx": num_ctx,  # Context window size, set explicitly
             "temperature": 0,    # Same input -> (almost) same output
