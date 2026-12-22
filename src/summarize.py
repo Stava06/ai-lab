@@ -6,8 +6,10 @@ from statistics import mean, median
 
 
 def main():
-    with Path(sys.argv[1]).open(encoding="utf-8") as f:
-        records = [json.loads(line) for line in f]
+    records = []
+    for file in sys.argv[1:]:  # Several files can be compared in one table
+        with Path(file).open(encoding="utf-8") as f:
+            records += [json.loads(line) for line in f]
     strategies = list(dict.fromkeys(r["strategy"] for r in records))  # Keep run order
     types = list(dict.fromkeys(r["type"] for r in records))
 

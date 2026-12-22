@@ -18,3 +18,4 @@ class StrategyResult:
     llm: LLMResult | None = None  # None when the strategy was skipped
     pages_used: list[int] = field(default_factory=list)  # To check retrieval later
     skipped_reason: str | None = None
+    steps: list[dict] = field(default_factory=list)  # Tools the agent used, in order

@@ -1,4 +1,4 @@
 """All strategies, in the order they are compared."""
-from strategies import basic_rag, full_context, hybrid_pages, hybrid_rag, no_context
+from strategies import (agent, basic_rag, full_context, hybrid_pages, hybrid_rag, no_context)
 
-ALL = [no_context, full_context, basic_rag, hybrid_rag, hybrid_pages]
+ALL = [no_context, full_context, basic_rag, hybrid_rag, hybrid_pages, agent]
