@@ -106,7 +106,37 @@ Run `20261222-190901` (commit `972d7fd`), strategy A, 20 questions, 4 per type:
 
 ---
 
+## 7. Basic RAG lifts the score from 21% to 73%, and the remaining failures have two different causes
+
+Run `20261222-201520` (commit `2db1a6a`), 20 questions. Strategy C sends the 5 chunks closest to the question.
+
+| | A: no context | C: basic RAG |
+|---|---|---|
+| Score | 21% | **73%** |
+| Hallucinated (per judge) | 9/20 | **1/20** |
+| Refused an answerable question | 7/20 | 2/20 |
+| Median latency | 0.68 s | 4.21 s (6x) |
+| Avg input tokens | 97 | 1,166 (12x, still ~0.5% of the manual) |
+
+Retrieval on its own (16 answerable questions): Recall@1 47%, @3 72%, @5 75%, @10 91%.
+
+Where C still fails, checked by looking for the needed fact in the 5 chunks sent:
+
+| Question | What happened | Cause |
+|---|---|---|
+| q001, q002 | The towing table ranked 8th and 9th, so it was not sent | Retrieval |
+| q016 | "Do not top up your brake fluid" ranked 18th | Retrieval |
+| q007 | "CR2354" was in the 5th chunk, but the model answered "coin cell battery" | Model |
+| q014 | "6,250 miles" was in the chunks, but the arithmetic was wrong | Model |
+
+- **Why it matters:** Better search can only fix the first three. The last two need a calculator tool or a stronger model.
+- When retrieval missed on q016, C said "I don't know", while A had recommended adding DOT 4. RAG failed more safely.
+- With context, the model followed the "I don't know" instruction: 4 of 4 unanswerable questions were handled correctly, up from 1 of 4 in A.
+- **Judge audit (AI-assisted):** two errors. q011 is fully correct but scored 0.5. q002 wrongly says the GVWR includes the trailer, and this was not flagged. Corrected, C is at about 76% with 2 hallucinations.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
-- Will the model follow the "I don't know" instruction once it has context (q005, unanswerable)?
+- How much of C's remaining gap can better retrieval (strategy D) close?
