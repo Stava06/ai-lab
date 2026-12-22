@@ -83,6 +83,29 @@ Strategy B: all 5 skipped (manual too large for local context), as designed.
 
 ---
 
+## 6. Baseline on 20 questions: 21% score, and half the answers contain a wrong claim
+
+Run `20261222-190901` (commit `972d7fd`), strategy A, 20 questions, 4 per type:
+
+| Type | Score |
+|---|---|
+| simple | 0% |
+| multi_section | 12% |
+| calculation | 42% |
+| trap | 25% |
+| unanswerable | 25% |
+| **All** | **21%** |
+
+- Refused 7 of the 16 answerable questions. The judge flagged 9 of 20 answers as hallucinations.
+- Typical failure: a plausible generic value. Key fob battery "CR2032" (manual: CR2354, p.30), front trunk limit "220 lb" (manual: 110 lb, p.42).
+- Most dangerous: q016 says to top up brake fluid with DOT 4. The manual says not to top it up and to contact Tesla (p.91, p.209).
+- q020 cites "the owner's manual" for a 360-mile range. The manual gives no such number, and the model never saw it.
+- **Judge audit:** all 12 LLM-judged answers were reviewed (by an AI assistant, not yet by a human). One error: in q011 the wrong location of the door release was marked `missing` instead of `contradicted`, so the real hallucination count is 10 of 20. The score is unaffected.
+- **Dataset limit:** q013 can be solved with arithmetic alone, so it does not show whether a strategy found the right page.
+- **Why it matters:** This is the number retrieval has to beat, both on score and on hallucinations.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
