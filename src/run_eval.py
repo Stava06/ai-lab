@@ -66,10 +66,10 @@ def main():
         "system_prompt": SYSTEM_PROMPT,
     }
 
-    total = len(STRATEGIES) * len(questions)
+    total = len(strategies_to_run) * len(questions)
     count = 0
     with out_file.open("w", encoding="utf-8") as f:
-        for strategy in STRATEGIES:
+        for strategy in strategies_to_run:
             for item in questions:
                 count += 1
                 print(f"[{count}/{total}] {strategy.NAME} {item['id']}")

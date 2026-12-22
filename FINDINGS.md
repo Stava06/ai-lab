@@ -186,7 +186,29 @@ Run `20261222-210653`, Claude as judge. The run is marked `85ee174-dirty`: two s
 
 ---
 
+## 10. The agent has the best score, and makes different mistakes
+
+Run `20261222-213925` (commit `cae2aa2`), Claude as judge. E uses the same local model and the same page search as D2. The difference is that the model decides what to search, whether to search again, and when to calculate.
+
+| | A: no context | C: basic RAG | D1: hybrid, chunks | D2: hybrid, pages | E: agent |
+|---|---|---|---|---|---|
+| Score | 21% | 76% | 73% | 83% | **92%** |
+| Hallucinated (per judge) | 10/20 | 2/20 | 2/20 | **1/20** | 3/20 |
+| Refused an answerable question | 7/20 | 2/20 | 3/20 | 2/20 | **0/20** |
+| Median latency | 0.68 s | 4.20 s | 3.17 s | 9.57 s | 11.32 s |
+| Avg input tokens | 97 | 1,166 | 1,176 | 2,893 | 4,086 |
+
+- **Where the agent wins:** it split 3 two-part questions (q002, q010, q011) into two searches and got all three fully right. It reached 100% on multi_section questions.
+- **Where it loses:** it answered every answerable question, but sometimes wrongly. In q003 it said a 3,000 lb trailer weighs less than 1,000 lb. In q016 it left open topping up the brake fluid, which the manual forbids.
+- **A tool does not help if it is used at the wrong time:** in q014 it calculated 20,000 - 12,000 before finding the 6,250-mile rule, and never corrected the result.
+- **A prompt instruction was not enough:** in an early test of 5 questions the agent skipped the search in 3 of them, and invented a page number in one. A rule in the code now rejects any answer given before a search.
+- **Judge audit (AI-assisted):** in q018 the agent said the 0-60 time is not in the manual, then added "2.9 seconds" from general knowledge. The judge gave it full marks. Under a strict "only from the manual" rule the agent would have 87% and 4 hallucinations.
+- **Limits:** the agent was tuned on these same 20 questions, so its score may be optimistic.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
 - With D2's search unchanged, how much does a stronger answering model add?
+- Can a separate checking step catch the agent's wrong claims before the user sees them?
