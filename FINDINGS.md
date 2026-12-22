@@ -136,6 +136,32 @@ Where C still fails, checked by looking for the needed fact in the 5 chunks sent
 
 ---
 
+## 8. A stronger judge found the hallucinations the local judge missed
+
+The same 60 saved results from run `20261222-201520`, graded again by `claude-opus-5-6`. No answer was regenerated, so only the judge changed.
+
+| | Local judge (qwen3:8b) | Claude judge |
+|---|---|---|
+| A: score | 21% | 21% |
+| A: hallucinated | 9/20 | **10/20** |
+| C: score | 73% | **76%** |
+| C: hallucinated | 1/20 | **2/20** |
+| Cost | $0 | $0.21 (27 calls) |
+
+The judges gave a different score or hallucination flag on 3 of the 27 answers sent to them:
+
+| Answer | Local judge | Claude judge |
+|---|---|---|
+| A, q011 | Wrong door-release location marked `missing` | `contradicted`: a hallucination |
+| C, q002 | Did not flag the claim that the GVWR includes the trailer | Flagged it |
+| C, q011 | Scored a fully correct answer 0.5 | Scored it 1.0 |
+
+- **Why it matters:** The ranking did not change, but the local judge missed 2 of the 12 hallucinations Claude flagged. That is the metric that matters most in a safety-related domain.
+- The three differences are exactly the three errors found earlier by manually auditing the local judge's verdicts. That audit was done by an AI assistant which is also a Claude model, so the two are not independent. A human check of these three answers is still needed.
+- **Decision:** Claude is the judge from here on. The numbers to beat are 76% and 2/20.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
