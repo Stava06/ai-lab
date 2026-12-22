@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import ollama
 
+from progress import report
+
 EMBED_MODEL = "nomic-embed-text"
 CHUNKS_FILE = Path("data/processed/chunks.jsonl")
 VECTORS_FILE = Path("data/processed/vectors.npy")
@@ -32,6 +34,7 @@ def load_index() -> tuple[list[dict], np.ndarray]:
 
 def search(question: str, k: int = 5) -> list[dict]:
     chunks, vectors = load_index()
+    report(f"Searching {len(chunks):,} text chunks by meaning")
     # This model expects a different prefix for questions and for documents
     query = embed([f"search_query: {question}"])[0]
     scores = vectors @ query  # Similarity of the question to every chunk

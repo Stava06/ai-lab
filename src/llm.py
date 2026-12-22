@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import ollama
 
+from progress import report
+
 DEFAULT_MODEL = "qwen3:8b"
 
 
@@ -25,6 +27,7 @@ def ask(prompt: str, system: str | None = None, model: str = DEFAULT_MODEL,
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
+    report(f"The model reads {len(prompt.split()):,} words and writes the answer")
     start = time.perf_counter()
     response = ollama.chat(
         model=model,

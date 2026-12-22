@@ -1,5 +1,6 @@
 """Strategy C: send only the manual chunks closest to the question."""
 from llm import ask
+from progress import report
 from retrieve import search
 from strategies.base import SYSTEM_PROMPT, StrategyResult
 
@@ -9,6 +10,8 @@ TOP_K = 5  # How many chunks the model gets
 
 def run(question: str) -> StrategyResult:
     chunks = search(question, k=TOP_K)
+    pages = dict.fromkeys(str(c["page"]) for c in chunks)  # Each page once
+    report(f"Picked {len(chunks)} chunks, from pages {', '.join(pages)}")
     # Mark each chunk with its page so the model can tell where text came from
     context = "\n\n".join(f"[Page {c['page']}]\n{c['text']}" for c in chunks)
 

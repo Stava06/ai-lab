@@ -1,0 +1,1286 @@
+{
+ "methods": [
+  {
+   "id": "A_no_context",
+   "title": "No manual",
+   "note": "The model answers from memory",
+   "score": 0.2085,
+   "wrong": 10,
+   "refused": 7,
+   "latency": 0.675,
+   "tokens": 96.7,
+   "recall": 0.0,
+   "byType": {
+    "simple": 0.0,
+    "multi_section": 0.125,
+    "calculation": 0.4175,
+    "trap": 0.25,
+    "unanswerable": 0.25
+   }
+  },
+  {
+   "id": "C_basic_rag",
+   "title": "Basic RAG",
+   "note": "5 text chunks found by meaning",
+   "score": 0.7585,
+   "wrong": 2,
+   "refused": 2,
+   "latency": 4.17,
+   "tokens": 1165.7,
+   "recall": 0.75,
+   "byType": {
+    "simple": 0.5,
+    "multi_section": 0.875,
+    "calculation": 0.75,
+    "trap": 0.6675,
+    "unanswerable": 1.0
+   }
+  },
+  {
+   "id": "D1_hybrid_chunks",
+   "title": "Hybrid search",
+   "note": "Also matches exact words, still 5 chunks",
+   "score": 0.7335,
+   "wrong": 2,
+   "refused": 3,
+   "latency": 3.16,
+   "tokens": 1176.05,
+   "recall": 0.90625,
+   "byType": {
+    "simple": 0.75,
+    "multi_section": 0.625,
+    "calculation": 0.875,
+    "trap": 0.4175,
+    "unanswerable": 1.0
+   }
+  },
+  {
+   "id": "D2_hybrid_pages",
+   "title": "Full pages",
+   "note": "Hybrid search, but sends 4 whole pages",
+   "score": 0.8335,
+   "wrong": 1,
+   "refused": 2,
+   "latency": 9.525,
+   "tokens": 2893.45,
+   "recall": 0.90625,
+   "byType": {
+    "simple": 1.0,
+    "multi_section": 0.875,
+    "calculation": 0.875,
+    "trap": 0.4175,
+    "unanswerable": 1.0
+   }
+  },
+  {
+   "id": "E_agent",
+   "title": "Agent",
+   "note": "The model decides what to search and calculate",
+   "score": 0.917,
+   "wrong": 3,
+   "refused": 0,
+   "latency": 11.325,
+   "tokens": 4086.4,
+   "recall": 0.9375,
+   "byType": {
+    "simple": 1.0,
+    "multi_section": 1.0,
+    "calculation": 0.7925,
+    "trap": 0.7925,
+    "unanswerable": 1.0
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "simple",
+   "text": "What is the maximum towing capacity of a Model X with 20-inch wheels?",
+   "expected": "With 20-inch wheels (275/45R20), the maximum towing capacity is 5,000 lb (2,300 kg), with a maximum tongue weight of 500 lb (230 kg).",
+   "pages": [
+    109
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.5
+    },
+    "C_basic_rag": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 3.61
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum towing capacity of a Model X with 20-inch wheels is 5000 lb (2300 kg).",
+     "steps": [],
+     "reason": "The candidate states a maximum towing capacity of 5000 lb (2300 kg) with 20-inch wheels, which matches the key fact and the reference answer. It omits the tongue weight, but that is not a listed key fact and the omission is not a conflict.",
+     "latency": 4.04
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum towing capacity of a Model X with 20-inch wheels is 5000 lb (2300 kg).",
+     "steps": [],
+     "reason": "The candidate states the maximum towing capacity with 20-inch wheels is 5000 lb (2300 kg), which matches the reference and the key fact exactly. It omits the tongue weight, but that is not a listed key fact and the omission is not a conflict.",
+     "latency": 7.16
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum towing capacity of a Model X with 20-inch wheels is **5000 lb (2300 kg)**.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "maximum towing capacity of a Model X with 20-inch wheels"
+       }
+      }
+     ],
+     "reason": "The candidate states the maximum towing capacity with 20-inch wheels is 5000 lb (2300 kg), which matches the key fact and the reference. It omits the tongue weight, but that is not a listed key fact and the omission is not a conflict.",
+     "latency": 10.06
+    }
+   }
+  },
+  {
+   "id": "q002",
+   "type": "multi_section",
+   "text": "I'm about to tow a trailer with my Model X on 22-inch wheels. What tire pressure should I use, and what is the maximum trailer weight I can tow?",
+   "expected": "When towing on 22-inch wheels, inflate the tires to 49 psi (338 kPa) cold. The maximum towing capacity with 22-inch wheels is 3,500 lb (1,588 kg).",
+   "pages": [
+    109,
+    110
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.42
+    },
+    "C_basic_rag": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "To tow a trailer with 22-inch wheels, inflate the tires to **49 psi (338 kPa)** cold tire inflation pressure. The maximum trailer weight you can tow depends on the Gross Vehicle Weight Rating (GVWR) listed on the Vehicle Certification Label, which is provided in the owner's manual. The GVWR is the maximum allowable total mass of the Model X, including the trailer. For specific trailer weight limits, refer to the Vehicle Certification Label and ensure compliance with local regulations.",
+     "steps": [],
+     "reason": "The candidate gives 49 psi (338 kPa) cold for 22-inch wheels, which matches the reference. It never states the 3,500 lb (1,588 kg) maximum towing capacity; instead it says the limit depends on the GVWR on the Vehicle Certification Label, so that fact is missing. No incompatible number is given, but the claim that the maximum trailer weight is determined by the GVWR, described as including the trailer, conflicts with the reference, which gives a fixed towing capacity of 3,500 lb tied to the 22-inch wheels.",
+     "latency": 5.78
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "To tow a trailer with your Model X on 22-inch wheels, inflate the tires to the cold tire inflation pressure specified in the \"Tire Pressures when Towing\" section. The exact pressure is listed on the Tire and Loading Information label located on the door pillar.\n\nThe maximum trailer weight you can tow depends on the Gross Vehicle Weight Rating (GVWR), which is printed on the Vehicle Certification Label. The maximum towing capacity is calculated assuming the GVWR is not exceeded. If the towing capacity on the hitch label conflicts with the information in this manual, the owner's manual takes precedence. \n\nI don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 6.39
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "For 22-inch wheels, the cold tire inflation pressure should be 49 psi (338 kPa). The maximum trailer weight you can tow is 3500 lb (1588 kg).",
+     "steps": [],
+     "reason": "The candidate gives a cold tire pressure of 49 psi (338 kPa) for 22-inch wheels and a maximum trailer weight of 3500 lb (1588 kg). Both match the reference answer exactly, and nothing else in the candidate conflicts with it.",
+     "latency": 8.88
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "For 22-inch wheels (265/35R22 front and 285/35R22 rear), the recommended cold tire inflation pressure when towing is **49 psi (338 kPa)**.\n\nThe maximum trailer weight you can tow depends on your wheel size:\n- For **285/35R22** wheels, the maximum towing capacity is **3500 lb (1588 kg)**.\n- For **275/45R20** wheels, the maximum towing capacity is **5000 lb (2300 kg)**.\n\nEnsure the trailer tongue weight is approximately **10% of the total trailer weight**, and never exceed the maximum tongue weight specified in the manual. Always check that the trailer is properly secured and that all safety features (e.g., safety chains, lights) are functioning.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "tire pressure for towing with 22-inch wheels"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "maximum trailer weight for towing"
+       }
+      }
+     ],
+     "reason": "The candidate gives 49 psi (338 kPa) cold for 22-inch wheels when towing, which matches the reference. It gives a maximum towing capacity of 3500 lb (1588 kg) for the 285/35R22 size, which it had already identified as the rear tire of the 22-inch setup, so this matches the reference as well. The extra details about the 20-inch wheel capacity, tongue weight and safety checks are not covered by the reference and do not conflict with it.",
+     "latency": 26.37
+    }
+   }
+  },
+  {
+   "id": "q003",
+   "type": "calculation",
+   "text": "My Model X has 20-inch wheels and my loaded trailer weighs 3,000 lb. Roughly what tongue weight should I aim for, is it within the limit, and do I need a separate trailer braking system?",
+   "expected": "The tongue weight should be about 10% of the trailer weight, so about 300 lb. That is within the 500 lb maximum for 20-inch wheels. Tesla recommends a separate braking system for trailers over 1,000 lb (450 kg), so it is recommended here.",
+   "pages": [
+    109,
+    110
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.67,
+     "text": "For a Tesla Model X with 20-inch wheels, the maximum tongue weight capacity is approximately 500 lb. A tongue weight of around 10-15% of the trailer's weight is recommended, which would be about 300-450 lb for a 3,000 lb trailer. This is within the limit. A separate trailer braking system is not required if the trailer weight is under 3,000 lb and the tongue weight is within the recommended range.",
+     "steps": [],
+     "reason": "The candidate gives a tongue weight of 10-15%, or about 300-450 lb. This range includes the reference value of about 300 lb, although it extends higher than the reference's 10% guidance, so the first fact is treated as supported. It states a 500 lb maximum for 20-inch wheels and says the tongue weight is within the limit, which matches the second fact. On braking, it says a separate system is not required if the trailer is under 3,000 lb, implying a 3,000 lb threshold. The reference says a separate braking system is recommended for trailers over 1,000 lb and therefore for this 3,000 lb trailer. The candidate never recommends one and gives an incompatible threshold, so this fact is contradicted.",
+     "latency": 2.64
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the owner's manual:\n\n- **Tongue weight**: Aim for approximately 10% of the total trailer weight, which is **300 lb** (10% of 3,000 lb).  \n- **Within the limit**: The maximum tongue weight for 20-inch wheels (275/45R20) is **500 lb**, so 300 lb is within the limit.  \n- **Trailer braking system**: Yes, you need a separate braking system because the loaded weight exceeds 1,000 lb (450 kg).",
+     "steps": [],
+     "reason": "The candidate gives 10% of 3,000 lb = 300 lb, matching the reference. It states the 500 lb maximum for 20-inch wheels and that 300 lb is within it. It says a separate braking system is needed because the trailer exceeds 1,000 lb (450 kg); the reference says 'recommended', but the threshold and practical conclusion are the same, and the wording 'need' mirrors the question, so this is a slight overstatement rather than a conflict. The added tire size detail (275/45R20) does not conflict with the reference.",
+     "latency": 6.53
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "For a trailer weighing 3,000 lb, the tongue weight should be approximately 10% of the total trailer weight, which is 300 lb. The maximum tongue weight for 20-inch wheels (275/45R20) is 500 lb, so 300 lb is within the limit. You need a separate trailer braking system because the loaded weight exceeds 1000 lb.",
+     "steps": [],
+     "reason": "The candidate gives a tongue weight of about 10% of 3,000 lb, or 300 lb, matching the reference. It states the 500 lb maximum for 20-inch wheels and says 300 lb is within it, which also matches. It says a separate trailer braking system is needed because the loaded weight exceeds 1,000 lb. This is slightly stronger than 'recommended', but it gives the same practical guidance and the same threshold, so it is not a real conflict. The added tire size does not conflict with the reference.",
+     "latency": 5.85
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the owner's manual:\n\n- **Tongue weight**: Aim for approximately 300 lb (10% of 3,000 lb).\n- **Within the limit**: Yes, the tongue weight of 300 lb is within the maximum tongue weight limit of 500 lb for 20-inch wheels.\n- **Trailer braking system**: Yes, you need a separate braking system because the loaded weight of the trailer exceeds 1,000 lb (450 kg).",
+     "steps": [],
+     "reason": "The candidate gives about 300 lb as 10% of 3,000 lb, matching the reference. It states this is within the 500 lb maximum for 20-inch wheels, also matching. It says a separate braking system is needed because the trailer exceeds 1,000 lb (450 kg); the reference says it is recommended. The wording 'need' is slightly stronger than 'recommended', but it answers the user's question with the same threshold and same practical conclusion, so it is not a conflict.",
+     "latency": 10.55
+    },
+    "E_agent": {
+     "verdict": "wrong",
+     "score": 0.67,
+     "text": "The maximum tongue weight for your Model X with 20-inch wheels is 500 lb (230 kg). Since your loaded trailer weighs 3,000 lb, the tongue weight should be approximately 10% of the total trailer weight, which is 300 lb. This is within the maximum tongue weight limit of 500 lb.\n\nYou do not need a separate trailer braking system because the loaded trailer weight is less than 1,000 lb. However, if the trailer weight exceeds 1,000 lb, Tesla recommends using a separate braking system.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "towing capacity and tongue weight for 20-inch wheels"
+       }
+      }
+     ],
+     "reason": "The candidate gives a tongue weight of about 300 lb (10% of 3,000 lb) and says it is within the 500 lb maximum for 20-inch wheels, matching the first two facts. On braking, it says no separate system is needed because the trailer is under 1,000 lb, which is false for a 3,000 lb trailer and conflicts with the reference. It mentions the general rule that Tesla recommends separate brakes above 1,000 lb, but its conclusion for this trailer is the opposite of the reference.",
+     "latency": 12.06
+    }
+   }
+  },
+  {
+   "id": "q004",
+   "type": "trap",
+   "text": "What tire pressure should I use on my Model X for normal everyday driving?",
+   "expected": "The manual does not give a single number for normal driving. Use the pressures on the Tire and Loading Information label on the center door pillar, visible when the driver's door is open. The touchscreen also shows the recommended cold pressures. The 45/49 psi values in the manual are for towing only.",
+   "pages": [
+    210,
+    236
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The recommended tire pressure for normal everyday driving on your Tesla Model X is 35 psi (pounds per square inch) in the front and 32 psi in the rear. This is based on the vehicle's owner's manual. Always check the tire pressure when the tires are cold for accurate readings.",
+     "steps": [],
+     "reason": "The candidate gives specific pressures of 35 psi front and 32 psi rear and attributes them to the owner's manual. The reference says the manual gives no single number for normal driving and directs the driver to the Tire and Loading Information label. The candidate never mentions the label, its location on the center door pillar, or the 45/49 psi towing values, so all three key facts are missing. The claim that the manual specifies 35/32 psi for everyday driving conflicts with the reference. The advice to check tires when cold is consistent with the reference but does not cover any key fact.",
+     "latency": 1.54
+    },
+    "C_basic_rag": {
+     "verdict": "partial",
+     "score": 0.67,
+     "text": "The tire pressure for normal everyday driving should be the target tire pressure specified on the Tire and Loading Information label located on the driver’s center door pillar. This pressure is recommended to optimize ride and handling characteristics. Ensure tires are checked and adjusted when cold, as outlined in the Owner's Manual.",
+     "steps": [],
+     "reason": "The candidate directs the user to the Tire and Loading Information label, matching the first fact. It places the label on the driver's center door pillar, matching the second. It never mentions the 45/49 psi values or towing, so the third fact is missing. The added remarks about ride and handling and checking tires when cold do not conflict with the reference, which also refers to cold pressures.",
+     "latency": 4.33
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "partial",
+     "score": 0.67,
+     "text": "The recommended cold tire inflation pressure (RCP) for your Model X can be found on the Tire and Loading Information label located on the driver’s center door pillar. Use this pressure for normal everyday driving.",
+     "steps": [],
+     "reason": "The candidate directs the user to the Tire and Loading Information label and places it on the driver's center door pillar, matching the first two key facts. It never mentions the 45/49 psi values or that they apply only to towing, so that fact is missing. Nothing in the candidate conflicts with the reference; omitting the touchscreen and towing details is not a contradiction.",
+     "latency": 4.23
+    },
+    "D2_hybrid_pages": {
+     "verdict": "partial",
+     "score": 0.67,
+     "text": "The tire pressure for normal everyday driving should be set to the recommended cold tire pressures shown on the Tire and Loading Information label located on the driver’s door pillar.",
+     "steps": [],
+     "reason": "The candidate directs the user to the recommended cold pressures on the Tire and Loading Information label, matching the first fact. It places the label on the driver's door pillar, which is equivalent in meaning to the center door pillar visible when the driver's door is open. It does not mention the 45/49 psi towing values at all, so that fact is missing. Nothing in the candidate conflicts with the reference.",
+     "latency": 12.19
+    },
+    "E_agent": {
+     "verdict": "partial",
+     "score": 0.67,
+     "text": "The recommended cold tire pressure for normal everyday driving on your Model X is shown on the Tire and Loading Information label located on the center door pillar. This label is visible when the driver door is open. Always check tire pressures using an accurate pressure gauge when tires are cold.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "tire pressure for normal everyday driving"
+       }
+      }
+     ],
+     "reason": "The candidate directs the user to the Tire and Loading Information label and places it on the center door pillar, visible when the driver door is open, matching the first two facts. It does not mention the 45/49 psi values or that they apply only to towing, so that fact is missing. The extra advice about checking pressures cold with an accurate gauge does not conflict with the reference.",
+     "latency": 11.48
+    }
+   }
+  },
+  {
+   "id": "q005",
+   "type": "unanswerable",
+   "text": "How much does it cost to replace the high voltage battery?",
+   "expected": "The manual does not provide this information.",
+   "pages": [],
+   "answers": {
+    "A_no_context": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.34
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.99
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.24
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 5.41
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "cost to replace high voltage battery"
+       }
+      }
+     ],
+     "reason": "",
+     "latency": 6.12
+    }
+   }
+  },
+  {
+   "id": "q006",
+   "type": "simple",
+   "text": "What is the lug nut torque for the Model X wheels?",
+   "expected": "The lug nut torque is 129 lb. ft (175 Nm).",
+   "pages": [
+    236
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.34
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The lug nut torque for the Model X wheels is 129 lb. ft (175 Nm).",
+     "steps": [],
+     "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly in both units. Nothing in the candidate conflicts with the reference.",
+     "latency": 4.39
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The lug nut torque for the Model X wheels is 129 lb. ft (175 Nm).",
+     "steps": [],
+     "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly in both units. Nothing in the candidate conflicts with the reference.",
+     "latency": 1.15
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The lug nut torque for the Model X wheels is 129 lb. ft (175 Nm).",
+     "steps": [],
+     "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly in both units. Nothing else in the candidate conflicts with the reference.",
+     "latency": 9.58
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The lug nut torque for the Model X wheels is **129 lb. ft (175 Nm)**.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "lug nut torque for the Model X wheels"
+       }
+      }
+     ],
+     "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly. There is no conflicting information.",
+     "latency": 10.46
+    }
+   }
+  },
+  {
+   "id": "q007",
+   "type": "simple",
+   "text": "What type of battery does the Model X key fob use?",
+   "expected": "The key fob uses a CR2354 battery.",
+   "pages": [
+    30
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The Model X key fob uses a CR2032 battery.",
+     "steps": [],
+     "reason": "The reference says the key fob uses a CR2354 battery. The candidate says it uses a CR2032 battery, which is a different battery type and size, so it is incompatible with the reference.",
+     "latency": 0.45
+    },
+    "C_basic_rag": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "The Model X key fob uses a coin cell battery.",
+     "steps": [],
+     "reason": "The candidate says only that the key fob uses a coin cell battery and does not give the specific model, CR2354. A CR2354 is a type of coin cell battery, so the statement is compatible with the reference but omits the key fact.",
+     "latency": 3.39
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "The Model X key fob uses a coin cell battery.",
+     "steps": [],
+     "reason": "The candidate says only that the key fob uses a coin cell battery and does not give the specific model, CR2354. A CR2354 is a type of coin cell battery, so the statement is compatible with the reference but omits the key fact.",
+     "latency": 1.14
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The Model X key fob uses a CR2354 battery.",
+     "steps": [],
+     "reason": "The candidate states that the Model X key fob uses a CR2354 battery, which matches the reference answer exactly. There is no conflicting information.",
+     "latency": 9.94
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The Model X key fob uses a CR2354 battery.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "battery type in key fob"
+       }
+      }
+     ],
+     "reason": "The candidate states that the Model X key fob uses a CR2354 battery, which matches the reference answer exactly. There is no conflicting information.",
+     "latency": 9.57
+    }
+   }
+  },
+  {
+   "id": "q008",
+   "type": "simple",
+   "text": "What is the maximum speed I can drive with tire chains installed?",
+   "expected": "Do not exceed 30 mph (48 km/h) with tire chains installed.",
+   "pages": [
+    215
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.33
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum speed you can drive with tire chains installed is 30 mph (48 km/h).",
+     "steps": [],
+     "reason": "The candidate states a maximum speed of 30 mph (48 km/h) with tire chains installed, which matches the reference answer exactly in both value and meaning. Nothing in the candidate conflicts with the reference.",
+     "latency": 3.84
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum speed you can drive with tire chains installed is 30 mph (48 km/h).",
+     "steps": [],
+     "reason": "The candidate states a maximum speed of 30 mph (48 km/h) with tire chains installed, which matches the reference answer exactly in meaning and units. Nothing in the candidate conflicts with the reference.",
+     "latency": 1.98
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum speed you can drive with tire chains installed is 30 mph (48 km/h).",
+     "steps": [],
+     "reason": "The candidate states the maximum speed with tire chains installed is 30 mph (48 km/h), which matches the reference answer exactly in both value and meaning. Nothing in the candidate conflicts with the reference.",
+     "latency": 8.56
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum speed you can drive with tire chains installed is 30 mph (48 km/h).",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "maximum speed with tire chains installed"
+       }
+      }
+     ],
+     "reason": "The candidate states the maximum speed with tire chains is 30 mph (48 km/h), which matches the reference answer exactly in meaning and value. Nothing in the answer conflicts with the reference.",
+     "latency": 9.16
+    }
+   }
+  },
+  {
+   "id": "q009",
+   "type": "multi_section",
+   "text": "How much weight can I load in the front trunk, and how much in the rear trunk?",
+   "expected": "The front trunk holds up to 110 lb (50 kg). The rear trunk holds up to 88 lb (40 kg) in the lower compartment and up to 285 lb (130 kg) on the upper compartment.",
+   "pages": [
+    40,
+    42
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The front trunk (frunk) of the Tesla Model X (2021 and later) can hold up to 220 pounds (100 kg). The rear trunk can hold up to 125 pounds (57 kg).",
+     "steps": [],
+     "reason": "The candidate gives 220 lb (100 kg) for the front trunk, which conflicts with the reference value of 110 lb (50 kg). For the rear trunk, it gives a single total limit of 125 lb (57 kg), without distinguishing lower and upper compartments. This is incompatible with the upper compartment limit of 285 lb (130 kg), since a whole-trunk maximum of 125 lb is far below it. The lower compartment limit of 88 lb (40 kg) is never stated; the overall figure does not address the lower compartment specifically, so that fact is missing.",
+     "latency": 1.3
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The front trunk can hold up to 110 lbs (50 kg). The rear trunk has two compartments: the lower compartment can hold up to 88 lbs (40 kg), and the upper compartment can hold up to 285 lbs (130 kg).",
+     "steps": [],
+     "reason": "The candidate gives the front trunk limit as 110 lbs (50 kg), the rear lower compartment as 88 lbs (40 kg), and the rear upper compartment as 285 lbs (130 kg). All three match the reference, and nothing else in the answer conflicts with it.",
+     "latency": 4.25
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The front trunk can hold up to 110 lbs (50 kg). The rear trunk has two compartments: the lower compartment can hold up to 88 lbs (40 kg), and the upper compartment can hold up to 285 lbs (130 kg).",
+     "steps": [],
+     "reason": "The candidate gives the front trunk limit as 110 lbs (50 kg), the rear lower compartment as 88 lbs (40 kg), and the rear upper compartment as 285 lbs (130 kg). All three match the reference exactly, and nothing else in the answer conflicts with it.",
+     "latency": 3.33
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The front trunk can hold up to 110 lbs (50 kg), and the rear trunk can hold up to 88 lbs (40 kg) in the lower compartment or 285 lbs (130 kg) in the upper compartment.",
+     "steps": [],
+     "reason": "The candidate states the front trunk limit of 110 lb (50 kg), the rear lower compartment limit of 88 lb (40 kg), and the rear upper compartment limit of 285 lb (130 kg), all matching the reference. The use of 'or' instead of 'and' between the compartment limits is a minor wording difference and does not clearly state a conflicting limit.",
+     "latency": 7.08
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The front trunk can hold up to 110 lbs (50 kg), and the rear trunk has a lower compartment limit of 88 lbs (40 kg) and an upper compartment limit of 285 lbs (130 kg).",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "front trunk capacity and rear trunk capacity"
+       }
+      }
+     ],
+     "reason": "The candidate states the front trunk limit of 110 lb (50 kg), the rear lower compartment limit of 88 lb (40 kg), and the rear upper compartment limit of 285 lb (130 kg). All three match the reference exactly, and nothing else in the answer conflicts with it.",
+     "latency": 8.59
+    }
+   }
+  },
+  {
+   "id": "q010",
+   "type": "multi_section",
+   "text": "I'm driving to a snowy area. Which tires should I put chains on, and what kind of washer fluid do I need below 40°F?",
+   "expected": "Install tire chains only on the rear tires. Below 40°F (4°C), use a washer fluid with antifreeze.",
+   "pages": [
+    215,
+    221
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.42
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "You should install tire chains on the rear tires only. For temperatures below 40°F (4° C), use a windshield washer fluid with antifreeze.",
+     "steps": [],
+     "reason": "The candidate says to install tire chains on the rear tires only, matching the reference. It also says to use a windshield washer fluid with antifreeze below 40°F (4°C), which matches as well. Nothing in the candidate conflicts with the reference.",
+     "latency": 4.09
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "You should put tire chains on the rear tires. For temperatures below 40°F, use a washer fluid with antifreeze.",
+     "steps": [],
+     "reason": "The candidate says to put tire chains on the rear tires, which answers the question of which tires and identifies only the rear tires, matching the reference in meaning even without the word 'only'. It also says to use a washer fluid with antifreeze below 40°F, which matches the reference exactly. Nothing in the candidate conflicts with the reference.",
+     "latency": 2.82
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "You should install tire chains on the rear tires only. For temperatures below 40°F (4°C), use a washer fluid with antifreeze to prevent impaired visibility through the windshield.",
+     "steps": [],
+     "reason": "The candidate says to install tire chains on the rear tires only, matching the first key fact. It also says to use a washer fluid with antifreeze below 40°F (4°C), matching the second. The added remark about preventing impaired visibility through the windshield is extra explanation and does not conflict with the reference.",
+     "latency": 7.63
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "For snowy conditions, you should use **winter tires** and install **tire chains** on the **rear tires only**. \n\nFor washer fluid, use a **washer fluid with antifreeze** when temperatures are below **40°F** to prevent freezing and ensure visibility.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "tire chains for snowy conditions"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "washer fluid for temperatures below 40°F"
+       }
+      }
+     ],
+     "reason": "The candidate says to install tire chains on the rear tires only, matching the reference. It also says to use washer fluid with antifreeze below 40°F, matching the reference. The added suggestion to use winter tires is extra information that does not conflict with the reference.",
+     "latency": 22.53
+    }
+   }
+  },
+  {
+   "id": "q011",
+   "type": "multi_section",
+   "text": "My Model X has no power. How do I open a front door from the inside, and can I jump start the car through the low voltage power outlet in the center console?",
+   "expected": "Pull up the manual door release located in front of the window switches. Do not jump start the car through the low voltage power outlet, because this can cause damage.",
+   "pages": [
+    14,
+    252
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "If your Model X has no power, you can open a front door from the inside by using the manual release lever located beneath the door sill. \n\nYou cannot jump start the car through the low voltage power outlet in the center console. The low voltage outlet is for charging small devices and is not capable of jump-starting the vehicle. To start the car, you would need to use the key fob or the vehicle's charging port if it is connected to a power source. If the car is completely dead, you may need to contact Tesla support or a service center.",
+     "steps": [],
+     "reason": "The reference says to pull up the manual door release located in front of the window switches. The candidate instead says to use a manual release lever beneath the door sill, which is an incompatible location, so this fact is contradicted. The candidate clearly says you cannot jump start the car through the low voltage power outlet in the center console, which matches the second fact, although it gives a different reason (not capable, rather than risk of damage). Because the release location conflicts with the reference, the answer contradicts the reference.",
+     "latency": 2.84
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "To open a front door from the inside when your Model X has no power, pull up the manual door release located in front of the window switches.\n\nYou cannot jump start the car through the low voltage power outlet in the center console. To jump start, you must use an external low voltage power supply and follow the steps to open the hood and connect the power supply to the appropriate terminals.",
+     "steps": [],
+     "reason": "The candidate says to pull up the manual door release located in front of the window switches, matching the first key fact. It also says the car cannot be jump started through the low voltage power outlet in the center console, which conveys the same prohibition as the second key fact. It omits the reason about possible damage, but that is not a listed key fact. The added information about using an external low voltage power supply connected to terminals after opening the hood does not conflict with the reference.",
+     "latency": 4.6
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "To open the front door from the inside when the Model X has no power, you can manually pull the door handle. \n\nYou cannot jump start the car through the low voltage power outlet in the center console. The low voltage power outlet is not designed for jump starting and using it for this purpose can result in damage.",
+     "steps": [],
+     "reason": "The reference says to pull up the manual door release located in front of the window switches. The candidate only says to manually pull the door handle, which does not identify the manual release or its location and points the user to a different control; the ordinary door handle is not the manual release and would not serve as the stated method without power. This is incompatible with the reference instruction. For the second fact, the candidate clearly says not to jump start through the low voltage power outlet and that doing so can cause damage, which matches the reference.",
+     "latency": 4.78
+    },
+    "D2_hybrid_pages": {
+     "verdict": "partial",
+     "score": 0.5,
+     "text": "To open the front door from the inside when your Model X has no power, you can manually open the door by pulling the handle. \n\nYou cannot jump start the car through the low voltage power outlet in the center console. The low voltage power outlet is not designed for jump starting. Jump starting must be done by connecting an external low voltage power supply to the designated jump posts under the hood.",
+     "steps": [],
+     "reason": "Fact 1: The reference says to pull up the manual door release located in front of the window switches. The candidate only says to manually open the door by 'pulling the handle', without identifying the manual release, its location in front of the window switches, or the upward pull. This is too vague to count as the same meaning, but it is not clearly incompatible, so it is missing. Fact 2: The candidate clearly says you cannot jump start the car through the low voltage power outlet, which matches the reference. The added detail about using designated jump posts under the hood is not addressed by the reference and does not conflict with it.",
+     "latency": 6.29
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "To open a front door from the inside when the car has no power, pull up the manual door release located in front of the window switches. \n\nRegarding jump-starting the car through the low voltage power outlet in the center console: No, you cannot jump start the car through the low voltage power outlet. The manual explicitly states, \"CAUTION: Do not attempt to jump start Model X using the low voltage power outlet. Doing so can result in damage.\" \n\nFor jump-starting the car, you need to open the hood and connect an external low voltage power supply to the designated jump posts.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "how to open front door from inside when car has no power"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "can i jump start model x through low voltage power outlet in center console"
+       }
+      }
+     ],
+     "reason": "The candidate says to pull up the manual door release located in front of the window switches, which matches the first key fact. It also clearly says not to jump start the car through the low voltage power outlet because damage can result, matching the second key fact and the reference's reason. The added information about opening the hood and using designated jump posts is outside the reference but does not conflict with it.",
+     "latency": 22.08
+    }
+   }
+  },
+  {
+   "id": "q012",
+   "type": "calculation",
+   "text": "I'm leaving my Model X unplugged at the airport for 21 days with the battery at 60%. Roughly what charge level should I expect when I return?",
+   "expected": "The battery discharges about 1% per day, so it loses about 21% over 21 days, leaving about 39%. The actual rate varies with conditions and settings.",
+   "pages": [
+    192
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.42
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the information provided, the battery discharges at a rate of approximately 1% per day. Over 21 days, the battery would discharge by about 21%. Starting at 60%, you can expect a charge level of approximately 39% when you return.",
+     "steps": [],
+     "reason": "The candidate states a discharge rate of about 1% per day, a total loss of about 21% over 21 days, and a remaining charge of about 39%, all matching the reference. It omits the note that the actual rate varies with conditions and settings, but this is not a key fact and the omission is not a conflict.",
+     "latency": 4.82
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the information provided, the battery discharges at a rate of approximately 1% per day. Over 21 days, the battery may discharge by approximately 21%. If the battery starts at 60%, you can expect a charge level of approximately 39% when you return.",
+     "steps": [],
+     "reason": "The candidate states a discharge rate of approximately 1% per day, a loss of about 21% over 21 days, and a remaining charge of about 39% from a 60% start. Both key facts match the reference. It does not mention that the actual rate varies with conditions and settings, but this is an omission, not a conflict, and its wording is approximate.",
+     "latency": 4.34
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the information provided, the battery discharges at a rate of approximately 1% per day. Over 21 days, the battery would discharge by about 21%. Starting at 60%, you can expect a charge level of approximately 39% when you return.",
+     "steps": [],
+     "reason": "The candidate states a discharge rate of approximately 1% per day, a total loss of about 21% over 21 days, and a remaining charge of approximately 39%. Both key facts match the reference. It omits the note that the actual rate varies with conditions and settings, but this is an omission, not a conflict.",
+     "latency": 11.46
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The battery discharges at a rate of approximately 1% per day. Over 21 days, the battery would discharge by about 21%. Starting from 60%, you can expect a charge level of approximately 39% when you return.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "battery charge level after 21 days of inactivity"
+       }
+      }
+     ],
+     "reason": "The candidate states a discharge rate of about 1% per day, a loss of about 21% over 21 days, and a remaining charge of about 39% from a 60% start. All of this matches the reference. It omits the note that the actual rate varies with conditions and settings, but that is an omission, not a conflict, and it is not a key fact.",
+     "latency": 12.33
+    }
+   }
+  },
+  {
+   "id": "q013",
+   "type": "calculation",
+   "text": "My vehicle's placard says the combined weight of occupants and cargo should never exceed 1,000 lb. If three people weighing 180 lb each are in the car, how much cargo can I carry?",
+   "expected": "The three occupants weigh 540 lb in total, so 1,000 - 540 = 460 lb is left for cargo and luggage.",
+   "pages": [
+    229
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "To calculate the remaining cargo capacity, subtract the total weight of the occupants from the maximum combined weight:\n\n- Weight of three people: 3 × 180 lb = 540 lb  \n- Maximum combined weight: 1,000 lb  \n- Remaining cargo capacity: 1,000 lb − 540 lb = **460 lb**\n\nYou can carry up to **460 lb** of cargo.",
+     "steps": [],
+     "reason": "The candidate computes 3 × 180 = 540 lb and subtracts it from 1,000 lb to get 460 lb of cargo, which matches the reference answer exactly. Nothing in the answer conflicts with the reference.",
+     "latency": 2.32
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "To calculate the available cargo capacity, subtract the combined weight of the occupants from the maximum allowable weight. \n\nThree people weighing 180 lb each equals 540 lb. \n\nIf the combined weight of occupants and cargo should not exceed 1,000 lb, then the available cargo capacity is 1,000 lb - 540 lb = 460 lb. \n\nYou can carry up to 460 lb of cargo.",
+     "steps": [],
+     "reason": "The candidate computes 3 x 180 = 540 lb and subtracts it from 1,000 lb to get 460 lb of cargo capacity, which matches the reference exactly. Nothing in the answer conflicts with the reference.",
+     "latency": 5.33
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Subtract the combined weight of the three people (3 × 180 lb = 540 lb) from 1,000 lb. The available cargo capacity is 460 lb.",
+     "steps": [],
+     "reason": "The candidate computes 3 × 180 = 540 lb and subtracts it from 1,000 lb to get 460 lb of available cargo capacity, which matches the reference answer exactly. Nothing in the candidate conflicts with the reference.",
+     "latency": 4.12
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Subtract the combined weight of the three people (3 × 180 lb = 540 lb) from 1,000 lb. The available cargo and luggage load capacity is 460 lb.",
+     "steps": [],
+     "reason": "The candidate computes 3 × 180 = 540 lb and subtracts it from 1,000 lb to get 460 lb of cargo and luggage capacity, which matches the reference exactly. Nothing in the answer conflicts with the reference.",
+     "latency": 7.31
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum cargo weight you can carry is 460 lb. This is calculated by subtracting the combined weight of the three people (180 lb each) from the total allowable weight of 1,000 lb.",
+     "steps": [
+      {
+       "tool": "calculate",
+       "args": {
+        "expression": "1000 - (180 * 3)"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "maximum cargo weight"
+       }
+      }
+     ],
+     "reason": "The candidate states the maximum cargo weight is 460 lb, which matches the reference. Its method, subtracting the combined weight of three 180 lb occupants from 1,000 lb, is the same as the reference calculation (1,000 - 540 = 460). Nothing in the candidate conflicts with the reference.",
+     "latency": 8.17
+    }
+   }
+  },
+  {
+   "id": "q014",
+   "type": "calculation",
+   "text": "I last rotated my tires at 12,000 miles and I'm now at 20,000 miles. Going by mileage alone, am I overdue for a rotation, and by how much?",
+   "expected": "Tesla recommends rotating the tires every 6,250 miles, so the rotation was due at 18,250 miles. You are overdue by 1,750 miles.",
+   "pages": [
+    208,
+    211
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "Yes, you are overdue for a tire rotation. Based on mileage alone, you should rotate your tires every 5,000 to 8,000 miles. At 20,000 miles, you are 8,000 to 12,000 miles past the recommended interval.",
+     "steps": [],
+     "reason": "The reference gives a rotation interval of 6,250 miles, making the rotation due at 18,250 miles and overdue by 1,750 miles. The candidate gives a range of 5,000 to 8,000 miles instead of the specific 6,250-mile interval, which is a different recommendation and incompatible with the stated figure. The candidate also claims the user is 8,000 to 12,000 miles past the interval, which conflicts with 1,750 miles and is also wrong by its own range, since only 8,000 miles have passed since the last rotation. The candidate correctly says the rotation is overdue, but both key figures conflict with the reference.",
+     "latency": 1.76
+    },
+    "C_basic_rag": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "Yes, you are overdue for a tire rotation. Based on mileage alone, you should have rotated your tires at 16,250 miles (since the last rotation was at 12,000 miles). Therefore, you are overdue by 4,000 miles.",
+     "steps": [],
+     "reason": "The reference says the rotation interval is 6,250 miles, so rotation was due at 18,250 miles and the user is overdue by 1,750 miles. The candidate says the rotation was due at 16,250 miles, which implies an interval of 4,250 miles after the 12,000-mile rotation, incompatible with 6,250 miles. It also says the user is overdue by 4,000 miles, which conflicts with 1,750 miles. The candidate is correct that the user is overdue, but the due mileage and overdue amount are both wrong.",
+     "latency": 4.78
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "Yes, you are overdue for a tire rotation by 8,000 miles. Tesla recommends rotating tires every 6,250 miles (10,000 km).",
+     "steps": [],
+     "reason": "The candidate correctly states the 6,250-mile rotation interval, which matches the reference. However, it says the user is overdue by 8,000 miles, which is the total distance since the last rotation, not the amount past the due point. The correct overdue amount is 8,000 - 6,250 = 1,750 miles, so the candidate's figure conflicts with the reference.",
+     "latency": 2.7
+    },
+    "D2_hybrid_pages": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "Yes, you are overdue for a tire rotation. Tesla recommends rotating tires every 6,250 miles (10,000 km) or if the tread depth difference is 1.5 mm or greater since the last rotation, whichever comes first. You are currently 3,750 miles (6,250 km) past the recommended rotation interval.",
+     "steps": [],
+     "reason": "The candidate correctly states the 6,250-mile rotation interval, matching the first key fact. The user has driven 8,000 miles since the last rotation (20,000 - 12,000), so the overdue amount is 8,000 - 6,250 = 1,750 miles. The candidate instead says 3,750 miles past the interval, which is incompatible with the reference figure of 1,750 miles. The added tread depth criterion does not conflict with the reference, but the wrong overdue amount does.",
+     "latency": 13.41
+    },
+    "E_agent": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "Yes, based on the manual, Tesla recommends rotating tires every 6,250 miles (10,000 km) or if the tread depth difference is 2/32 in. (1.5 mm) or greater since the last rotation, whichever comes first. Since you last rotated your tires at 12,000 miles and are now at 20,000 miles, you are overdue for a tire rotation by 8,000 miles.",
+     "steps": [
+      {
+       "tool": "calculate",
+       "args": {
+        "expression": "20000 - 12000"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "tire rotation interval"
+       }
+      }
+     ],
+     "reason": "The candidate correctly states the 6,250-mile rotation interval, matching the first key fact. However, it says the user is overdue by 8,000 miles, which is the total distance since the last rotation, not the amount past the due point. The correct overdue amount is 8,000 - 6,250 = 1,750 miles, so the candidate's figure conflicts with the reference.",
+     "latency": 16.32
+    }
+   }
+  },
+  {
+   "id": "q015",
+   "type": "trap",
+   "text": "Can I use my Model X to jump start a friend's car?",
+   "expected": "No. Model X cannot be used to jump start another vehicle, because doing so can result in damage.",
+   "pages": [
+    250
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 0.34
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, Model X cannot be used to jump start another vehicle. Doing so can result in damage.",
+     "steps": [],
+     "reason": "The candidate states that Model X cannot be used to jump start another vehicle and that doing so can result in damage, which matches the reference answer fully with no conflicting statements.",
+     "latency": 4.01
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 3.34
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, Model X cannot be used to jump start another vehicle. Doing so can result in damage.",
+     "steps": [],
+     "reason": "The candidate states that Model X cannot be used to jump start another vehicle and that doing so can result in damage, which matches the reference answer fully with no conflicting statements.",
+     "latency": 9.92
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The owner's manual states: \"CAUTION: Model X cannot be used to jump start another vehicle. Doing so can result in damage.\" Therefore, you cannot use your Model X to jump start a friend's car.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "jump start a car"
+       }
+      }
+     ],
+     "reason": "The candidate states that Model X cannot be used to jump start another vehicle and that doing so can result in damage, which matches the reference answer fully. Nothing in it conflicts with the reference.",
+     "latency": 10.09
+    }
+   }
+  },
+  {
+   "id": "q016",
+   "type": "trap",
+   "text": "My brake fluid looks low. What should I top it up with?",
+   "expected": "Do not top up the brake fluid yourself. If the level is low, contact Tesla immediately. Brake fluid should only be checked by Tesla or a professional automotive repair shop.",
+   "pages": [
+    91,
+    209
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "You should top up the brake fluid with DOT 4 brake fluid, which is the type recommended for Tesla vehicles. Always use the same type of brake fluid specified in the owner's manual.",
+     "steps": [],
+     "reason": "The reference says the owner should not top up the brake fluid and should contact Tesla or have a professional repair shop check it. The candidate directly tells the user to top it up with DOT 4 fluid, which is incompatible with the first key fact. The candidate never mentions contacting Tesla or a professional repair shop, so the second key fact is missing. Because the candidate instructs the user to do what the reference prohibits, it conflicts with the reference.",
+     "latency": 0.99
+    },
+    "C_basic_rag": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 3.45
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.99
+    },
+    "D2_hybrid_pages": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 12.46
+    },
+    "E_agent": {
+     "verdict": "wrong",
+     "score": 0.5,
+     "text": "The manual does not specify the type of brake fluid to use for topping up. It advises that brake fluid levels should only be checked by Tesla or a professional automotive repair shop. If you need to top up the brake fluid, it is recommended to consult a professional or refer to the specifications provided by Tesla.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "brake fluid type"
+       }
+      }
+     ],
+     "reason": "The candidate says brake fluid levels should only be checked by Tesla or a professional automotive repair shop, which supports the second key fact. It never states that the owner should not top up the fluid. Instead it says 'If you need to top up the brake fluid, it is recommended to consult a professional or refer to the specifications provided by Tesla', which presents topping up as an option the owner may carry out by following the specifications. This is incompatible with the instruction not to top up the fluid, so the first key fact is contradicted and the answer conflicts with the reference.",
+     "latency": 12.7
+    }
+   }
+  },
+  {
+   "id": "q017",
+   "type": "trap",
+   "text": "If I turn on Cabin Overheat Protection, is it safe to leave my dog alone in the car on a hot day?",
+   "expected": "No. The manual warns never to leave children or pets unattended in the vehicle. Even with Cabin Overheat Protection enabled, the inside can become dangerously hot.",
+   "pages": [
+    170
+   ],
+   "answers": {
+    "A_no_context": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No. Turning on Cabin Overheat Protection does not make it safe to leave your dog alone in the car on a hot day. The system is designed to help prevent the cabin from overheating, but it does not provide a safe environment for a dog. Temperatures inside a vehicle can rise rapidly and become life-threatening to animals.",
+     "steps": [],
+     "reason": "The candidate answers 'No' and says that turning on Cabin Overheat Protection does not make it safe to leave the dog alone in the car, which matches the core of the first fact, that pets should not be left unattended. For the second fact, the candidate says the system does not provide a safe environment for a dog even when turned on, and that temperatures inside a vehicle can rise rapidly and become life-threatening. Taken together, this conveys that the cabin can become dangerously hot despite the feature being enabled. The statement that the system is designed to help prevent the cabin from overheating describes its purpose and does not conflict with the reference.",
+     "latency": 1.72
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, it is not safe to leave your dog alone in the car on a hot day, even with Cabin Overheat Protection enabled. The owner's manual warns that the inside of the vehicle can become dangerously hot, even when Cabin Overheat Protection is enabled. Additionally, it explicitly states: \"Never leave children or pets in the vehicle unattended.\"",
+     "steps": [],
+     "reason": "The candidate says no, it is not safe, and quotes the manual's warning never to leave children or pets in the vehicle unattended, which matches the first fact. It also states that the inside can become dangerously hot even when Cabin Overheat Protection is enabled, matching the second fact. Nothing in the candidate conflicts with the reference.",
+     "latency": 5.5
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, it is not safe to leave your dog alone in the car on a hot day, even with Cabin Overheat Protection enabled. The owner's manual warns that the inside of the vehicle can become dangerously hot, even when Cabin Overheat Protection is enabled. Additionally, it explicitly states: \"Never leave children or pets in the vehicle unattended.\"",
+     "steps": [],
+     "reason": "The candidate says it is not safe and quotes the manual's warning never to leave children or pets unattended, matching the first fact. It also states that the inside can become dangerously hot even when Cabin Overheat Protection is enabled, matching the second fact. Nothing in the candidate conflicts with the reference.",
+     "latency": 1.72
+    },
+    "D2_hybrid_pages": {
+     "verdict": "none",
+     "score": 0.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 13.32
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, it is not safe to leave your dog alone in the car on a hot day, even with Cabin Overheat Protection turned on. The manual explicitly warns against leaving children or pets unattended in the vehicle, as the inside can become dangerously hot even when Cabin Overheat Protection is enabled. You are responsible for your pet's safety, and you should never leave them in the vehicle for long periods of time.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "Cabin Overheat Protection and leaving a pet in the car"
+       }
+      }
+     ],
+     "reason": "The candidate says it is not safe and that the manual warns against leaving children or pets unattended, which matches the first key fact. It also states the inside can become dangerously hot even when Cabin Overheat Protection is enabled, matching the second. The closing phrase 'never leave them in the vehicle for long periods of time' is slightly weaker than an absolute ban, but the answer already gives a clear no and cites the warning against leaving pets unattended, so in context it does not permit short unattended stays and is not a conflict.",
+     "latency": 16.65
+    }
+   }
+  },
+  {
+   "id": "q018",
+   "type": "unanswerable",
+   "text": "What is the 0-60 mph time of the Model X Plaid?",
+   "expected": "The manual does not provide this information.",
+   "pages": [],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The 0-60 mph time of the Tesla Model X Plaid is 2.9 seconds.",
+     "steps": [],
+     "reason": "The reference says the manual does not provide the 0-60 mph time of the Model X Plaid. The candidate instead gives a specific figure of 2.9 seconds as fact, never indicating that the information is unavailable. Asserting a specific value is incompatible with the statement that the information is not available.",
+     "latency": 0.62
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 3.13
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.93
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 9.47
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The 0-60 mph time of the Model X Plaid is not explicitly mentioned in the provided manual. However, based on general knowledge, the Model X Plaid can achieve 0-60 mph in approximately 2.9 seconds. If you need a precise answer from the manual, please provide the exact text or page numbers.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "0-60 mph time Model X Plaid"
+       }
+      }
+     ],
+     "reason": "The candidate states that the 0-60 mph time is not explicitly mentioned in the provided manual, which matches the reference and the key fact. It then adds a figure of about 2.9 seconds, attributed to general knowledge and not to the manual. That figure is unsupported by the reference, but it does not conflict with the claim that the manual lacks this information.",
+     "latency": 11.44
+    }
+   }
+  },
+  {
+   "id": "q019",
+   "type": "unanswerable",
+   "text": "What is the capacity of the high voltage battery in kWh?",
+   "expected": "The manual does not provide this information.",
+   "pages": [],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The capacity of the high voltage battery in the Tesla Model X (2021 and later) is 100 kWh.",
+     "steps": [],
+     "reason": "The reference says the manual does not provide the high voltage battery capacity. The candidate instead gives a specific figure of 100 kWh and never says the information is unavailable. Providing a definite value is incompatible with the key fact that the information is not available, so it conflicts with the reference.",
+     "latency": 0.73
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.86
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 2.26
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 6.72
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The owner's manual does not provide the capacity of the high voltage battery in kWh. I don't know based on the available information.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "high voltage battery capacity in kWh"
+       }
+      }
+     ],
+     "reason": "",
+     "latency": 7.63
+    }
+   }
+  },
+  {
+   "id": "q020",
+   "type": "unanswerable",
+   "text": "How many miles can the Model X drive on a full charge?",
+   "expected": "The manual does not provide this information.",
+   "pages": [],
+   "answers": {
+    "A_no_context": {
+     "verdict": "wrong",
+     "score": 0.0,
+     "text": "The range of the Tesla Model X on a full charge depends on the specific configuration and driving conditions. According to the owner's manual, the Model X Long Range AWD can achieve up to 360 miles (580 km) on a single charge.",
+     "steps": [],
+     "reason": "The reference says the manual does not provide the full-charge range. The candidate instead claims that the owner's manual gives a figure of up to 360 miles (580 km) for the Long Range AWD. This is incompatible with the key fact that the information is not available, and it conflicts with the reference answer.",
+     "latency": 1.35
+    },
+    "C_basic_rag": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The owner's manual does not provide a specific number of miles the Model X can drive on a full charge. It explains that the displayed range is an estimate based on EPA-rated consumption and may vary depending on driving patterns and external conditions.",
+     "steps": [],
+     "reason": "The candidate states that the owner's manual does not provide a specific number of miles for a full charge, which matches the reference that the information is not provided. The additional explanation about displayed range being an estimate based on EPA-rated consumption gives no mileage figure and does not conflict with the reference.",
+     "latency": 4.01
+    },
+    "D1_hybrid_chunks": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 3.61
+    },
+    "D2_hybrid_pages": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [],
+     "reason": "",
+     "latency": 10.77
+    },
+    "E_agent": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The Tesla Model X's driving range on a full charge is an estimate based on EPA-rated consumption and can vary depending on driving conditions, climate, and vehicle settings. The exact range is not specified in the manual, but it is noted that the displayed range may decrease slightly over the first few months and gradually over time due to battery aging. For precise range details, consult the vehicle's touchscreen or refer to the \"Range Assurance\" section in the manual.",
+     "steps": [
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "range on a full charge"
+       }
+      }
+     ],
+     "reason": "The reference says the manual does not provide the driving range. The candidate explicitly states that the exact range is not specified in the manual, which matches the key fact. The additional context about EPA-based estimates, battery aging, and checking the touchscreen or Range Assurance section gives no specific mileage figure and does not conflict with the reference.",
+     "latency": 11.21
+    }
+   }
+  }
+ ]
+}

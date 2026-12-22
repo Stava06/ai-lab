@@ -5,6 +5,7 @@ import time
 import ollama
 
 from llm import DEFAULT_MODEL, LLMResult
+from progress import report
 from strategies.base import SYSTEM_PROMPT, StrategyResult
 from tools import TOOLS
 
@@ -35,6 +36,8 @@ def run(question: str) -> StrategyResult:
 
     for step in range(MAX_STEPS):
         last_step = step == MAX_STEPS - 1
+        report("The model reads what it found, then answers or uses another tool" if steps
+               else "The model decides what to do first")
         response = ollama.chat(
             model=DEFAULT_MODEL,
             messages=messages,
@@ -51,14 +54,19 @@ def run(question: str) -> StrategyResult:
         if not response.message.tool_calls:
             searched = any(s["tool"] == "search_manual" for s in steps)
             if searched or last_step:
+                report("The model finished and wrote the answer")
                 break
+            report("Blocked: the model tried to answer before searching")
             # Guardrail: no answer is accepted before searching the manual
             messages.append({"role": "user", "content": SEARCH_FIRST})
             continue
 
         for call in response.message.tool_calls:
             name, args = call.function.name, dict(call.function.arguments)
+            report(f"The model chose the tool {name}: {', '.join(map(str, args.values()))}")
             result = call_tool(name, args)
+            if name == "calculate":
+                report(f"Result: {result}")
             steps.append({"tool": name, "args": args})
             pages += [int(p) for p in re.findall(r"\[Page (\d+)\]", result)]
             messages.append({"role": "tool", "tool_name": name, "content": result})
