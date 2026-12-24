@@ -15,6 +15,7 @@ LABELS = {
     "D1_hybrid_chunks": ("Hybrid search", "Also matches exact words, still 5 chunks"),
     "D2_hybrid_pages": ("Full pages", "Hybrid search, but sends 4 whole pages"),
     "E_agent": ("Agent", "The model decides what to search and calculate"),
+    "F_agent_checker": ("Agent + checker", "A second step checks the agent's answer and fixes it"),
 }
 
 
@@ -22,6 +23,8 @@ def load_results() -> dict:
     # Read runs from old to new, so the newest result of each answer wins
     results = {}
     for file in sorted(RESULTS_DIR.glob("judged_claude_*.jsonl")):
+        if file.stem.endswith("_holdout"):
+            continue  # Not part of the main comparison
         with file.open(encoding="utf-8") as f:
             for r in map(json.loads, f):
                 results[r["strategy"], r["question_id"]] = r

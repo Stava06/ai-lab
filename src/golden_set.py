@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 
 GOLDEN_SET = Path("eval/golden_set.jsonl")
+# New questions, never used while building the strategies
+HOLDOUT_SET = Path("eval/holdout_set.jsonl")
 VALID_TYPES = {"simple", "multi_section", "calculation", "unanswerable", "trap"}
 
 

@@ -6,7 +6,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from golden_set import load_golden_set
+from golden_set import GOLDEN_SET, HOLDOUT_SET, load_golden_set
 from llm import DEFAULT_MODEL, ask
 from strategies import ALL as STRATEGIES
 from strategies.base import SYSTEM_PROMPT
@@ -47,12 +47,13 @@ def run_one(strategy, item: dict) -> dict:
 
 
 def main():
-    questions = load_golden_set()
+    holdout = "--holdout" in sys.argv
+    questions = load_golden_set(HOLDOUT_SET if holdout else GOLDEN_SET)
     # Optional: names of strategies to run. Without names, run all of them
     strategies_to_run = [s for s in STRATEGIES if s.NAME in sys.argv[1:]] or STRATEGIES
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
     RESULTS_DIR.mkdir(exist_ok=True)
-    out_file = RESULTS_DIR / f"run_{run_id}.jsonl"
+    out_file = RESULTS_DIR / f"run_{run_id}{'_holdout' if holdout else ''}.jsonl"
 
     # Warm-up: load the model before measuring (see FINDINGS #3)
     print("Warming up the model...")

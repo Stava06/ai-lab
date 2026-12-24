@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from golden_set import load_golden_set
+from golden_set import HOLDOUT_SET, load_golden_set
 from llm import ask
 from llm_claude import CLAUDE_MODEL, ask_claude
 
@@ -92,7 +92,7 @@ def main():
     # Separate file per judge, so the two can be compared
     prefix = "judged_claude_" if use_claude else "judged_"
     total_cost = 0.0
-    golden = {item["id"]: item for item in load_golden_set()}
+    golden = {item["id"]: item for item in load_golden_set() + load_golden_set(HOLDOUT_SET)}
     out_file = run_file.with_name(run_file.name.replace("run_", prefix, 1))
 
     with run_file.open(encoding="utf-8") as src, out_file.open("w", encoding="utf-8") as out:
