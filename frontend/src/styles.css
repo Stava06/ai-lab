@@ -68,5 +68,5 @@ fieldset:disabled *{cursor:default}fieldset:disabled{opacity:.55}select:focus-vi
 .pair .about{margin-top:20px}.pair .about summary{font-size:16px;font-weight:600}.pair .about summary::after{top:7px}.pair .about h4{margin-top:0}.pair .about p+h4{margin-top:16px}
 @media(max-width:900px){.top,.board,.three,.learn,.lim{grid-template-columns:minmax(0,1fr)}.view{position:static;max-height:none}}
 @media(max-width:700px){.pair,fieldset,.aboutBody,.results{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.strip{grid-template-columns:minmax(0,1fr) 3.4em}.strip .bar{grid-column:1/-1;grid-row:2}.grid{font-size:14px}.grid th{font-size:13px;hyphens:auto}.grid th:first-child,.grid td:first-child{width:38%}}
+@media(max-width:560px){.strip{grid-template-columns:minmax(0,1fr) 3.4em}.strip .bar{grid-column:1/-1;grid-row:2}.grid{font-size:14px}.grid thead th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:bottom;white-space:nowrap;padding:8px 0 0}.grid th:first-child,.grid td:first-child{width:38%}}
 @media print{.view{position:static;max-height:none}}

@@ -38,17 +38,18 @@ export function Grade({ verdict, details }) {
   );
 }
 
+function describe({ tool, args }) {
+  if (tool === "check") return `Checked the answer, problems found: ${args.problems}`;
+  return `${tool === "calculate" ? "Calculated" : "Searched"}: ${Object.values(args).join(", ")}`;
+}
+
 export function Steps({ steps }) {
   if (!steps.length) return null;
   return (
     <>
       <h4>What the agent did</h4>
       <ol>
-        {steps.map((s, i) => (
-          <li key={i}>
-            {s.tool === "calculate" ? "Calculated" : "Searched"}: {Object.values(s.args).join(", ")}
-          </li>
-        ))}
+        {steps.map((s, i) => <li key={i}>{describe(s)}</li>)}
       </ol>
     </>
   );

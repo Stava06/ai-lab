@@ -1,7 +1,7 @@
 // data.json is created by src/export_frontend.py
 import data from "./data.json";
 
-export const { methods, questions } = data;
+export const { methods, questions, holdout } = data;
 export const findMethod = (id) => methods.find((m) => m.id === id);
 export const percent = (x) => Math.round(x * 100) + "%";
 

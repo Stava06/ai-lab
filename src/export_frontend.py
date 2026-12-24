@@ -32,6 +32,25 @@ def load_results() -> dict:
     return {k: r for k, r in results.items() if r["grade"]["score"] is not None}
 
 
+def load_holdout() -> list[dict]:
+    # The newest run on questions that were not used while building the methods
+    files = sorted(RESULTS_DIR.glob("judged_claude_*_holdout.jsonl"))
+    if not files:
+        return []
+    with files[-1].open(encoding="utf-8") as f:
+        records = [json.loads(line) for line in f]
+    names = dict.fromkeys(r["strategy"] for r in records)
+    summary = []
+    for name in names:
+        rows = [r for r in records if r["strategy"] == name]
+        summary.append({
+            "id": name, "title": LABELS.get(name, (name, ""))[0], "questions": len(rows),
+            "score": mean(r["grade"]["score"] for r in rows),
+            "wrong": sum(r["grade"]["hallucination"] for r in rows),
+        })
+    return summary
+
+
 def verdict(grade: dict) -> str:
     if grade["hallucination"]:
         return "wrong"  # Contains a false claim, even if part of it is right
@@ -67,6 +86,7 @@ def main():
     data = {
         "methods": [summarize(n, [r for (s, _), r in results.items() if s == n], golden)
                     for n in names],
+        "holdout": load_holdout(),
         "questions": [{
             "id": q["id"], "type": q["type"], "text": q["question"],
             "expected": q["expected_answer"], "pages": q["source_pages"],

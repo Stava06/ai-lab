@@ -186,7 +186,7 @@ Run `20261222-210653`, Claude as judge. The run is marked `85ee174-dirty`: two s
 
 ---
 
-## 10. The agent has the best score, and makes different mistakes
+## 10. The agent has the best score so far, and makes different mistakes
 
 Run `20261222-213925` (commit `cae2aa2`), Claude as judge. E uses the same local model and the same page search as D2. The difference is that the model decides what to search, whether to search again, and when to calculate.
 
@@ -207,8 +207,37 @@ Run `20261222-213925` (commit `cae2aa2`), Claude as judge. E uses the same local
 
 ---
 
+## 11. A checker removes false claims, and new questions show the scores were optimistic
+
+Runs `20261224-152555` (20 main questions) and `20261224-154255_holdout` (12 new questions), commit `04b4299`, Claude as judge.
+
+F runs the agent, then checks its answer with the same local model in a new conversation:
+1. **Claim check (always, unless the agent says it doesn't know):** list every claim, quote the manual for it, then give a verdict.
+2. **Math check (only if the question has two or more numbers):** solve the question again with thinking on, then compare.
+3. **Fix:** rewrite the answer only if a problem was found.
+
+| | E: agent | F: agent + checker |
+|---|---|---|
+| **Main questions (20):** score | 92% | **98%** |
+| Hallucinated | 3/20 | **0/20** |
+| Median latency | 11.32 s | 40.05 s |
+| Avg input tokens | 4,086 | 8,506 |
+| **New questions (12):** score | 58% | **75%** |
+| Hallucinated | 3/12 | **1/12** |
+| Median latency | 14.66 s | 44.87 s |
+
+- **Each check catches different mistakes.** While designing it, the claim check caught an invented 0-60 time and the brake fluid advice, but missed the trailer comparison (q003). The math check caught q003 and q014, but missed the other two.
+- **It did not break correct answers.** No score went down on any of the 32 questions.
+- **The main scores were optimistic.** The agent fell from 92% to 58% on new questions. The two sets are not equally hard: 7 of the 12 new questions need a calculation, against 4 of 20.
+- **A checker cannot fix a failed search.** In h003 the agent used the 500 lb tongue weight limit and never opened the page with the 120 lb limit for bike carriers. The checker saw the same pages, so the mistake stayed. In h008 the agent did not find the turning circle at all.
+- **The cost is time:** about three times the agent alone, and more than twice the input tokens.
+- **Limits:** 12 new questions is a small set, written with AI help. The latency was measured on battery power, possibly while the live page was also in use, so it may be too high. An earlier estimate for the main questions was about 30 s.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
 - With D2's search unchanged, how much does a stronger answering model add?
-- Can a separate checking step catch the agent's wrong claims before the user sees them?
+- Would a checker that can search again fix the cases where the agent opened the wrong pages?
+- How do methods A to D score on the new questions?

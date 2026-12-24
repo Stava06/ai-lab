@@ -22,15 +22,21 @@ const ABOUT = {
   },
   D2_hybrid_pages: {
     how: "Uses the same hybrid search to find small chunks, but sends the 4 full pages they came from. The model sees tables and warnings whole.",
-    pros: ["Fewest false claims in this test", "Keeps tables and warnings together", "Always one search and one model call, so it is easy to predict"],
+    pros: ["Few false claims, with a single search", "Keeps tables and warnings together", "Always one search and one model call, so it is easy to predict"],
     cons: ["More text to read, so it is slower and costs more than chunks", "Still a single search, so it sometimes gives up on tricky questions"],
     when: "Facts where a wrong answer is worse than no answer, and one search is usually enough.",
   },
   E_agent: {
     how: "The model gets two tools, search and calculate, and decides which to use and when. It can search again before it answers. A rule in the code blocks any answer given before a search.",
-    pros: ["Highest score in this test", "Can split a question and search for each part", "Every step can be shown and checked"],
-    cons: ["Slowest, and reads the most text", "Can choose a wrong step, such as calculating before it finds the rule", "More false claims than full pages"],
+    pros: ["Got every two-part question right", "Can split a question and search for each part", "Every step can be shown and checked"],
+    cons: ["Slower, and reads more text than a single search", "Can choose a wrong step, such as calculating before it finds the rule", "More false claims than full pages"],
     when: "Questions with several parts or steps, when a better answer is worth the extra time and cost.",
+  },
+  F_agent_checker: {
+    how: "The agent writes an answer. Then the same model, in a new conversation, compares every claim with the manual pages the agent opened. If the question has numbers to work with, it also solves it again. When it finds a problem, the answer is rewritten.",
+    pros: ["Highest score in this test", "Catches invented facts and wrong calculations", "Did not break any correct answer"],
+    cons: ["Slowest, and reads the most text", "Sees only the pages the agent found, so it cannot fix a failed search", "The same model checks itself, so it can miss its own mistakes"],
+    when: "When a wrong answer costs more than waiting, such as safety instructions or technical decisions.",
   },
 };
 

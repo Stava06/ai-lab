@@ -1,12 +1,13 @@
 import { methods, percent, questions } from "../data.js";
 import { BarGroup } from "./shared.jsx";
 
+const COUNT = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const best = methods.reduce((a, b) => (b.score > a.score ? b : a));
 
 export function Header() {
   return (
     <header className="band"><div className="in">
-      <h1>Same model, same questions, five ways to use AI</h1>
+      <h1>Same model, same questions, {COUNT[methods.length]} ways to use AI</h1>
       <p className="intro">
         {questions.length} questions about the Tesla Model X owner's manual, answered by a small model
         running on a laptop (qwen3, 8B). Only the method around the model changes.
@@ -33,10 +34,10 @@ export function Header() {
 export function Costs() {
   return (
     <section className="band white"><div className="in">
-      <h2>The best score is not the safest answer</h2>
+      <h2>Better answers take longer</h2>
       <p className="soft">
-        The agent never gave up on a question the manual can answer. Sending full pages scores lower,
-        but made fewer false claims.
+        Checking the agent's answers removed every false claim on these questions, but takes about
+        three times as long as the agent alone.
       </p>
       <div className="three">
         <BarGroup title="False claims" note={`Answers out of ${questions.length} that contain one`}
