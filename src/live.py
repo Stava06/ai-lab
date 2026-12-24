@@ -17,7 +17,7 @@ from strategies import ALL
 
 STRATEGIES = {s.NAME: s for s in ALL}
 # The agents use a bigger context, and changing it makes Ollama reload the model
-CONTEXT_SIZE = {"E_agent": 32768, "F_agent_checker": 32768}
+CONTEXT_SIZE = {"E_agent": 32768, "F_agent_checker": 32768, "G_cascade": 32768}
 
 
 class AnswerGrade(BaseModel):
