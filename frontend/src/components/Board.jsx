@@ -24,7 +24,7 @@ function Details({ question, methodId, onPick }) {
 }
 
 export default function Board() {
-  const [picked, setPicked] = useState({ question: "q011", method: "E_agent" });
+  const [picked, setPicked] = useState({ question: "q014", method: "E_agent" });
   const details = useRef(null);
 
   function pick(question, method) {
@@ -34,14 +34,14 @@ export default function Board() {
   }
 
   return (
-    <section className="band white joined"><div className="in">
-      <h2>Every question, every method</h2>
-      <p className="soft">Select a square to read the answer, what the manual says, and why it got that grade.</p>
+    <>
+      <h1>All {questions.length} questions</h1>
+      <p className="intro">Each mark is one answer. Select it to read the answer, what the manual says, and why it got that grade.</p>
       <div className="key">
         {Object.entries(VERDICTS).map(([v, [, label]]) => <span key={v}><Mark verdict={v} />{label}</span>)}
       </div>
       <div className="board">
-        <table className="grid">
+        <div className="card"><table className="grid">
           <thead><tr>
             <th scope="col">Question</th>
             {methods.map((m) => <th scope="col" key={m.id}>{m.title}</th>)}
@@ -71,12 +71,12 @@ export default function Board() {
               </Fragment>
             ))}
           </tbody>
-        </table>
-        <aside className="view" ref={details} aria-live="polite">
+        </table></div>
+        <aside className="card view" ref={details} aria-live="polite">
           <Details question={questions.find((q) => q.id === picked.question)} methodId={picked.method}
             onPick={(method) => setPicked({ ...picked, method })} />
         </aside>
       </div>
-    </div></section>
+    </>
   );
 }

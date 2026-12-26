@@ -40,6 +40,7 @@ export function Grade({ verdict, details }) {
 
 function describe({ tool, args }) {
   if (tool === "check") return `Checked the answer, problems found: ${args.problems}`;
+  if (tool === "escalate") return `Sent to agent + checker, because ${args.reason}`;
   return `${tool === "calculate" ? "Calculated" : "Searched"}: ${Object.values(args).join(", ")}`;
 }
 

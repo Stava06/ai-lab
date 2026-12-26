@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ask, grade, prepare } from "../api.js";
 import { findMethod, methods, percent, questions } from "../data.js";
-import { Approach } from "./Approaches.jsx";
+import { AboutBody } from "./Approaches.jsx";
+import { Flow } from "./Flow.jsx";
 import { Answer, BarGroup, Grade, Mark, Reason } from "./shared.jsx";
 
 const FIRST_QUESTION = questions.find((q) => q.id === "q002").text;
@@ -47,7 +48,7 @@ function Background({ steps, total }) {
 function Result({ method, run, grading }) {
   const { status, result, grade, steps } = run;
   return (
-    <article>
+    <article className="card">
       <div className="lhead">
         <h3>{method.title}</h3>
         <span className="clock">
@@ -67,7 +68,7 @@ function Result({ method, run, grading }) {
           <p>{result.pages.join(", ") || "None"}</p>
         </>
       )}
-      <Approach method={method} title="About this method" />
+      <details className="about"><summary>About this method</summary><Flow id={method.id} /><AboutBody method={method} /></details>
     </article>
   );
 }
@@ -84,7 +85,7 @@ function Results({ question, items, cost, grading, onCheck }) {
   const known = questions.find((q) => q.text === question);
   const graded = items.every((r) => r.grade);
   return (
-    <div className="results">
+    <div className="card results">
       <div>
         <h3>Results</h3>
         {graded ? items.map((r) => (
@@ -135,7 +136,8 @@ function MethodSelect({ label, value, other, onChange }) {
 
 export default function Live() {
   const [question, setQuestion] = useState(FIRST_QUESTION);
-  const [picked, setPicked] = useState(["C_basic_rag", "E_agent"]);
+  const [own, setOwn] = useState(false); // The user writes the question
+  const [picked, setPicked] = useState(["C_basic_rag", "G_cascade"]);
   const [checkQuality, setCheckQuality] = useState(true);
   const [runs, setRuns] = useState(null); // What is on screen: [{status, result, grade}, ...]
   const [ranMethods, setRanMethods] = useState([]);
@@ -199,21 +201,23 @@ export default function Live() {
   // One object per method, with everything the summary needs
   const items = done && runs.map((r, i) => ({ ...r.result, grade: r.grade, ...findMethod(ranMethods[i]) }));
   return (
-    <section className="band white"><div className="in">
-      <h2>Try it live</h2>
-      <p className="soft">Ask one question, run it with two methods, and compare the answers.</p>
-      <form onSubmit={compare}>
+    <>
+      <h1>Try it live</h1>
+      <p className="intro">Pick a question and two methods. Both answer the same question, one after the other, and you see the difference.</p>
+      <form className="card" onSubmit={compare}>
         <fieldset disabled={step !== ""}>
-          <label className="wide">Test question
-            <select value={questions.some((q) => q.text === question) ? question : ""}
-              onChange={(e) => setQuestion(e.target.value)}>
-              <option value="">Write my own</option>
+          <label className="wide">Question
+            <select value={own ? "" : question}
+              onChange={(e) => { setOwn(!e.target.value); setQuestion(e.target.value); }}>
+              <option value="">Write my own question</option>
               {questions.map((q) => <option key={q.id} value={q.text}>{q.text}</option>)}
             </select>
           </label>
-          <label className="wide">Question
-            <textarea rows="2" maxLength="500" value={question} onChange={(e) => setQuestion(e.target.value)} />
-          </label>
+          {own && (
+            <label className="wide">Your question
+              <textarea rows="2" maxLength="500" value={question} onChange={(e) => setQuestion(e.target.value)} />
+            </label>
+          )}
           <MethodSelect label="First method" value={picked[0]} other={picked[1]} onChange={(id) => setPicked([id, picked[1]])} />
           <MethodSelect label="Second method" value={picked[1]} other={picked[0]} onChange={(id) => setPicked([picked[0], id])} />
           <button className="run">{step ? "Running" : "Compare"}</button>
@@ -238,6 +242,6 @@ export default function Live() {
           <Numbers items={items} />
         </>
       )}
-    </div></section>
+    </>
   );
 }

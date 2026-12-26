@@ -3,11 +3,12 @@
   {
    "id": "A_no_context",
    "title": "No manual",
-   "note": "The model answers from memory",
+   "note": "Answers from memory",
    "score": 0.2085,
    "wrong": 10,
    "refused": 7,
    "latency": 0.675,
+   "average": 1.0685,
    "tokens": 96.7,
    "recall": 0.0,
    "byType": {
@@ -21,11 +22,12 @@
   {
    "id": "C_basic_rag",
    "title": "Basic RAG",
-   "note": "5 text chunks found by meaning",
+   "note": "Finds 5 short passages, then answers",
    "score": 0.7585,
    "wrong": 2,
    "refused": 2,
    "latency": 4.17,
+   "average": 4.2845,
    "tokens": 1165.7,
    "recall": 0.75,
    "byType": {
@@ -39,11 +41,12 @@
   {
    "id": "D1_hybrid_chunks",
    "title": "Hybrid search",
-   "note": "Also matches exact words, still 5 chunks",
+   "note": "The same, but also searches for exact words",
    "score": 0.7335,
    "wrong": 2,
    "refused": 3,
    "latency": 3.16,
+   "average": 3.298,
    "tokens": 1176.05,
    "recall": 0.90625,
    "byType": {
@@ -57,11 +60,12 @@
   {
    "id": "D2_hybrid_pages",
    "title": "Full pages",
-   "note": "Hybrid search, but sends 4 whole pages",
+   "note": "Finds passages, then reads the 4 full pages",
    "score": 0.8335,
    "wrong": 1,
    "refused": 2,
    "latency": 9.525,
+   "average": 9.4055,
    "tokens": 2893.45,
    "recall": 0.90625,
    "byType": {
@@ -75,11 +79,12 @@
   {
    "id": "E_agent",
    "title": "Agent",
-   "note": "The model decides what to search and calculate",
+   "note": "Decides by itself what to search and calculate",
    "score": 0.917,
    "wrong": 3,
    "refused": 0,
    "latency": 11.325,
+   "average": 12.751,
    "tokens": 4086.4,
    "recall": 0.9375,
    "byType": {
@@ -93,11 +98,12 @@
   {
    "id": "F_agent_checker",
    "title": "Agent + checker",
-   "note": "A second step checks the agent's answer and fixes it",
+   "note": "The agent answers, a second step checks and fixes",
    "score": 0.9835,
    "wrong": 0,
    "refused": 0,
    "latency": 40.045,
+   "average": 42.655,
    "tokens": 8505.7,
    "recall": 0.9375,
    "byType": {
@@ -107,9 +113,56 @@
     "trap": 0.9175,
     "unanswerable": 1.0
    }
+  },
+  {
+   "id": "G_cascade",
+   "title": "Cascade",
+   "note": "Quick method first, slow check only when risky",
+   "score": 0.9585,
+   "wrong": 0,
+   "refused": 0,
+   "latency": 12.355,
+   "average": 33.3895,
+   "tokens": 7375.15,
+   "recall": 0.90625,
+   "byType": {
+    "simple": 1.0,
+    "multi_section": 0.875,
+    "calculation": 1.0,
+    "trap": 0.9175,
+    "unanswerable": 1.0
+   }
   }
  ],
  "holdout": [
+  {
+   "id": "A_no_context",
+   "title": "No manual",
+   "questions": 12,
+   "score": 0.20833333333333334,
+   "wrong": 6
+  },
+  {
+   "id": "C_basic_rag",
+   "title": "Basic RAG",
+   "questions": 12,
+   "score": 0.75,
+   "wrong": 3
+  },
+  {
+   "id": "D1_hybrid_chunks",
+   "title": "Hybrid search",
+   "questions": 12,
+   "score": 0.7916666666666666,
+   "wrong": 4
+  },
+  {
+   "id": "D2_hybrid_pages",
+   "title": "Full pages",
+   "questions": 12,
+   "score": 0.75,
+   "wrong": 3
+  },
   {
    "id": "E_agent",
    "title": "Agent",
@@ -122,6 +175,13 @@
    "title": "Agent + checker",
    "questions": 12,
    "score": 0.75,
+   "wrong": 1
+  },
+  {
+   "id": "G_cascade",
+   "title": "Cascade",
+   "questions": 12,
+   "score": 0.8333333333333334,
    "wrong": 1
   }
  ],
@@ -202,6 +262,14 @@
      ],
      "reason": "The candidate states a maximum towing capacity of 5000 lb (2300 kg) for 20-inch wheels, which matches the key fact exactly. It omits the tongue weight, but that is not a key fact and the omission is not a conflict.",
      "latency": 26.92
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum towing capacity of a Model X with 20-inch wheels is 5000 lb (2300 kg).",
+     "steps": [],
+     "reason": "The candidate states the maximum towing capacity with 20-inch wheels is 5000 lb (2300 kg), which matches the key fact exactly. It omits the tongue weight, but that is not a key fact and the omission is not a conflict.",
+     "latency": 8.1
     }
    }
   },
@@ -294,6 +362,14 @@
      ],
      "reason": "The candidate gives 49 psi (338 kPa) cold for towing on 22-inch wheels, which matches the reference. It gives a maximum towing capacity of 3500 lb (1588 kg) for 285/35R22, the 22-inch size, which also matches. The 5000 lb figure is explicitly for 20-inch wheels, so it does not conflict with the reference. The extra advice on tongue weight and safety checks is not addressed by the reference and does not conflict with it.",
      "latency": 70.43
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "For 22-inch wheels, the cold tire inflation pressure should be 49 psi (338 kPa). The maximum trailer weight you can tow is 3500 lb (1588 kg).",
+     "steps": [],
+     "reason": "The candidate states a cold tire pressure of 49 psi (338 kPa) for 22-inch wheels and a maximum trailer weight of 3500 lb (1588 kg). Both match the reference answer exactly, and nothing else in the candidate conflicts with it.",
+     "latency": 8.67
     }
    }
   },
@@ -374,6 +450,33 @@
      ],
      "reason": "The candidate gives a tongue weight of about 10% of 3,000 lb, or 300 lb, matching the reference. It states this is within the 500 lb maximum for 20-inch wheels. It says a separate braking system is needed because the trailer exceeds 1,000 lb, and explicitly says Tesla recommends one above 1,000 lb (450 kg). The phrase 'you need' is slightly stronger than 'recommended', but the candidate clarifies it as Tesla's recommendation, so it does not conflict. The added note that the brakes must suit the trailer weight does not conflict with the reference.",
      "latency": 93.9
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum tongue weight for your Model X with 20-inch wheels is 500 lb (230 kg). Since your loaded trailer weighs 3,000 lb, the tongue weight should be approximately 10% of the total trailer weight, which is 300 lb. This is within the maximum tongue weight limit of 500 lb.\n\nYou need a separate trailer braking system because the loaded trailer weight exceeds 1,000 lb. Tesla recommends a separate braking system on trailers with a loaded weight of over 1,000 lb (450 kg). The braking system must be appropriate for the weight of the trailer.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "the question has numbers"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "towing capacity and tongue weight for 20-inch wheels"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 1
+       }
+      }
+     ],
+     "reason": "The candidate gives a tongue weight of about 10% of 3,000 lb, or 300 lb, matching the reference. It states this is within the 500 lb maximum for 20-inch wheels. It says a separate braking system is needed because the trailer exceeds 1,000 lb, and explicitly says Tesla recommends one over 1,000 lb (450 kg). The word 'need' is slightly stronger than 'recommended', but the candidate clarifies it as a Tesla recommendation, so there is no real conflict. The added note that the brakes must suit the trailer weight does not conflict with the reference.",
+     "latency": 78.79
     }
    }
   },
@@ -454,6 +557,14 @@
      ],
      "reason": "The candidate directs the user to the Tire and Loading Information label, matching the first fact. It places the label on the center door pillar, visible when the driver door is open, matching the second fact. It does not mention the 45/49 psi values or that they apply only to towing, so the third fact is missing. The added advice to check pressures with an accurate gauge when tires are cold does not conflict with the reference, and omitting the touchscreen is not a contradiction.",
      "latency": 38.59
+    },
+    "G_cascade": {
+     "verdict": "partial",
+     "score": 0.67,
+     "text": "The tire pressure for normal everyday driving should be set to the recommended cold tire pressures shown on the Tire and Loading Information label located on the driver’s door pillar.",
+     "steps": [],
+     "reason": "The candidate directs the user to the Tire and Loading Information label for the recommended cold tire pressures, which matches the first key fact. It places the label on the driver's door pillar, which is the same location as the center door pillar visible when the driver's door is open, so the second fact is supported in meaning. It does not mention the 45/49 psi values or that they apply only to towing, so the third fact is missing. Nothing in the candidate conflicts with the reference; omitting the touchscreen and towing details is not a contradiction.",
+     "latency": 12.4
     }
    }
   },
@@ -525,6 +636,27 @@
      ],
      "reason": "",
      "latency": 8.34
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "cost to replace high voltage battery"
+       }
+      }
+     ],
+     "reason": "",
+     "latency": 12.31
     }
    }
   },
@@ -604,6 +736,14 @@
      ],
      "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly in both units. It adds no conflicting information.",
      "latency": 22.3
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The lug nut torque for the Model X wheels is 129 lb. ft (175 Nm).",
+     "steps": [],
+     "reason": "The candidate states the lug nut torque is 129 lb. ft (175 Nm), which matches the reference answer exactly in both units. It adds no conflicting information.",
+     "latency": 9.84
     }
    }
   },
@@ -683,6 +823,14 @@
      ],
      "reason": "The candidate states that the Model X key fob uses a CR2354 battery, which matches the reference answer exactly. There is no conflicting information.",
      "latency": 20.39
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The Model X key fob uses a CR2354 battery.",
+     "steps": [],
+     "reason": "The candidate states that the Model X key fob uses a CR2354 battery, which matches the reference answer exactly. There is no conflicting information.",
+     "latency": 9.94
     }
    }
   },
@@ -762,6 +910,14 @@
      ],
      "reason": "The candidate states a maximum speed of 30 mph (48 km/h) with tire chains installed, which matches the reference answer exactly in both value and meaning. Nothing in the candidate conflicts with the reference.",
      "latency": 20.82
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum speed you can drive with tire chains installed is 30 mph (48 km/h).",
+     "steps": [],
+     "reason": "The candidate states a maximum speed of 30 mph (48 km/h) with tire chains installed, which matches the reference exactly in value and meaning.",
+     "latency": 8.32
     }
    }
   },
@@ -842,6 +998,14 @@
      ],
      "reason": "The candidate gives the front trunk limit as 110 lbs (50 kg), the rear trunk lower compartment as 88 lbs (40 kg), and the upper compartment as 285 lbs (130 kg). All three match the reference exactly, and nothing else in the answer conflicts with it.",
      "latency": 24.24
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The front trunk can hold up to 110 lbs (50 kg), and the rear trunk can hold up to 88 lbs (40 kg) in the lower compartment or 285 lbs (130 kg) in the upper compartment.",
+     "steps": [],
+     "reason": "The candidate gives the front trunk limit as 110 lbs (50 kg), the rear lower compartment as 88 lbs (40 kg), and the rear upper compartment as 285 lbs (130 kg), all matching the reference. The use of 'or' instead of 'and' between the rear compartments is a minor wording difference that lists the limit for each compartment and does not clearly conflict with the reference.",
+     "latency": 7.28
     }
    }
   },
@@ -934,6 +1098,14 @@
      ],
      "reason": "The candidate says to install tire chains on the rear tires only, matching the reference. It also says to use washer fluid with antifreeze when temperatures are below 40°F, matching the reference. The added recommendation of winter tires is extra information that does not conflict with the reference.",
      "latency": 58.53
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "You should install tire chains on the rear tires only. For temperatures below 40°F (4°C), use a washer fluid with antifreeze to prevent impaired visibility through the windshield.",
+     "steps": [],
+     "reason": "The candidate says to install tire chains on the rear tires only, matching the first key fact. It also says to use a washer fluid with antifreeze below 40°F (4°C), matching the second. The added remark about preventing impaired visibility through the windshield is extra explanation and does not conflict with the reference.",
+     "latency": 7.89
     }
    }
   },
@@ -1026,6 +1198,14 @@
      ],
      "reason": "The candidate says to pull up the manual door release located in front of the window switches, which matches the first key fact. It also clearly says not to jump start the car through the low voltage power outlet because damage can result, which matches the second key fact. The added note about opening the hood and using the designated jump posts with an external low voltage supply goes beyond the reference but does not conflict with it.",
      "latency": 71.3
+    },
+    "G_cascade": {
+     "verdict": "partial",
+     "score": 0.5,
+     "text": "To open the front door from the inside when your Model X has no power, you can manually open the door by pulling the handle. \n\nYou cannot jump start the car through the low voltage power outlet in the center console. The low voltage power outlet is not designed for jump starting. Jump starting must be done by connecting an external low voltage power supply to the designated jump posts under the hood.",
+     "steps": [],
+     "reason": "Key fact 1: the reference says to pull up the manual door release located in front of the window switches. The candidate only says to manually open the door by pulling the handle, without identifying the manual release, its location in front of the window switches, or the upward pull. This is vague and does not convey the fact, but it is not clearly incompatible, since the manual release could loosely be called a handle. So it is missing. Key fact 2: the candidate clearly says the car cannot be jump started through the low voltage power outlet and that the outlet is not designed for it, which matches the reference. The extra detail about using designated jump posts under the hood with an external low voltage supply does not conflict with the reference.",
+     "latency": 7.55
     }
    }
   },
@@ -1105,6 +1285,33 @@
      ],
      "reason": "The candidate states a discharge rate of approximately 1% per day, a 21% loss over 21 days, and about 39% remaining from 60%. Both key facts match the reference. It omits the note that the actual rate varies with conditions and settings, but this is an omission, not a conflict.",
      "latency": 50.28
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The battery discharges at a rate of approximately 1% per day. Over 21 days, the battery would discharge by about 21%. Starting from 60%, you can expect a charge level of approximately 39% when you return.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "the question has numbers"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "battery charge level after 21 days of inactivity"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 0
+       }
+      }
+     ],
+     "reason": "The candidate states a discharge rate of about 1% per day, computes a 21% loss over 21 days, and concludes about 39% remains, matching the reference. It omits the note that the actual rate varies with conditions and settings, but that is an omission, not a conflict.",
+     "latency": 62.67
     }
    }
   },
@@ -1196,6 +1403,39 @@
      ],
      "reason": "The candidate states the maximum cargo weight is 460 lb, which matches the reference. Its method, subtracting the combined weight of three 180 lb occupants from 1,000 lb, is the same as the reference calculation (1,000 - 540 = 460). Nothing in the answer conflicts with the reference.",
      "latency": 41.5
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The maximum cargo weight you can carry is 460 lb. This is calculated by subtracting the combined weight of the three people (180 lb each) from the total allowable weight of 1,000 lb.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "the question has numbers"
+       }
+      },
+      {
+       "tool": "calculate",
+       "args": {
+        "expression": "1000 - (180 * 3)"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "maximum cargo weight"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 0
+       }
+      }
+     ],
+     "reason": "The candidate states the maximum cargo weight is 460 lb, which matches the reference. Its method of subtracting the combined weight of three 180 lb occupants from 1,000 lb is the same as the reference calculation (1,000 - 540 = 460). Nothing in the answer conflicts with the reference.",
+     "latency": 48.97
     }
    }
   },
@@ -1288,6 +1528,39 @@
      ],
      "reason": "The candidate states the 6,250-mile rotation interval, matching the reference. It also concludes the user is overdue by 1,750 miles, which matches (12,000 + 6,250 = 18,250; 20,000 - 18,250 = 1,750). The additional tread depth criterion does not conflict with the reference answer, which addresses mileage alone.",
      "latency": 89.89
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "Based on the manual, Tesla recommends rotating tires every 6,250 miles (10,000 km) or if the tread depth difference is 2/32 in. (1.5 mm) or greater since the last rotation, whichever comes first. Since you last rotated your tires at 12,000 miles, you are overdue for a tire rotation by 1,750 miles.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "the question has numbers"
+       }
+      },
+      {
+       "tool": "calculate",
+       "args": {
+        "expression": "20000 - 12000"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "tire rotation interval"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 1
+       }
+      }
+     ],
+     "reason": "The candidate states the 6,250-mile rotation interval, matching the reference. It also concludes the user is overdue by 1,750 miles, which matches 20,000 - (12,000 + 6,250) = 1,750. The added tread depth criterion and the 10,000 km conversion do not conflict with the reference answer. The candidate does not explicitly mention the 18,250-mile due point, but nothing it says is incompatible with it.",
+     "latency": 104.23
     }
    }
   },
@@ -1367,6 +1640,14 @@
      ],
      "reason": "The candidate states that Model X cannot be used to jump start another vehicle and that doing so can result in damage, which matches the reference answer fully. Nothing in it conflicts with the reference.",
      "latency": 17.9
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, Model X cannot be used to jump start another vehicle. Doing so can result in damage.",
+     "steps": [],
+     "reason": "The candidate states that Model X cannot be used to jump start another vehicle and that doing so can result in damage, which matches the reference answer in full with no conflicting statements.",
+     "latency": 11.31
     }
    }
   },
@@ -1447,6 +1728,33 @@
      ],
      "reason": "The candidate explicitly says 'Do not top up your brake fluid', which matches the first key fact. It also says brake fluid levels should only be checked by Tesla or a professional automotive repair shop, which matches the second key fact. The statement that the manual does not specify a fluid type for topping up does not conflict with the reference, which gives no fluid type either. The candidate omits the urgency of contacting Tesla immediately, but this is an omission, not a conflict.",
      "latency": 45.33
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The manual does not specify the type of brake fluid to use for topping up. It advises that brake fluid levels should only be checked by Tesla or a professional automotive repair shop. Brake fluid: Do not top up your brake fluid.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "brake fluid type"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 1
+       }
+      }
+     ],
+     "reason": "The candidate explicitly says not to top up the brake fluid, matching the first key fact. It also says brake fluid levels should only be checked by Tesla or a professional automotive repair shop, matching the second key fact. The remark that the manual does not specify a fluid type for topping up does not conflict with the reference, which also gives no fluid type. The candidate omits the advice to contact Tesla immediately if the level is low, but this is an omission and not a conflict, and the key fact is met by the professional check statement.",
+     "latency": 60.05
     }
    }
   },
@@ -1526,6 +1834,33 @@
      ],
      "reason": "The candidate says it is not safe and that the manual explicitly warns against leaving children or pets unattended, which matches the first key fact. It also states the inside can become dangerously hot even when Cabin Overheat Protection is enabled, matching the second. The closing phrase 'never leave them in the vehicle for long periods of time' is slightly weaker than an absolute prohibition, but it does not say short periods are acceptable, and the answer has already clearly stated the warning against leaving pets unattended, so it is not a conflict.",
      "latency": 48.43
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "No, it is not safe to leave your dog alone in the car on a hot day, even with Cabin Overheat Protection turned on. The manual explicitly warns against leaving children or pets unattended in the vehicle, as the inside can become dangerously hot even when Cabin Overheat Protection is enabled. You are responsible for your pet's safety, and you should never leave them in the vehicle for long periods of time.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "Cabin Overheat Protection and leaving a pet in the car"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 0
+       }
+      }
+     ],
+     "reason": "The candidate clearly says no, it is not safe, and reports that the manual warns against leaving children or pets unattended, which matches the first key fact. It also states that the inside can become dangerously hot even when Cabin Overheat Protection is enabled, matching the second. The closing phrase 'never leave them in the vehicle for long periods of time' is slightly weaker than 'never leave unattended', but given the explicit 'No' and the stated warning against leaving pets unattended, it reads as added advice and does not permit short unattended stays. There is no real conflict with the reference.",
+     "latency": 66.24
     }
    }
   },
@@ -1603,6 +1938,33 @@
      ],
      "reason": "",
      "latency": 63.25
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "I don't know based on the available information.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "0-60 mph time Model X Plaid"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 2
+       }
+      }
+     ],
+     "reason": "",
+     "latency": 79.93
     }
    }
   },
@@ -1674,6 +2036,27 @@
      ],
      "reason": "",
      "latency": 9.1
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The owner's manual does not provide the capacity of the high voltage battery in kWh. I don't know based on the available information.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "high voltage battery capacity in kWh"
+       }
+      }
+     ],
+     "reason": "",
+     "latency": 17.03
     }
    }
   },
@@ -1751,6 +2134,33 @@
      ],
      "reason": "The candidate explicitly says the exact range is not specified in the manual, which matches the key fact that the information is not available. The additional remarks about EPA-based estimates, battery aging, and consulting the touchscreen or Range Assurance section give no mileage figure and do not conflict with the reference.",
      "latency": 31.66
+    },
+    "G_cascade": {
+     "verdict": "correct",
+     "score": 1.0,
+     "text": "The Tesla Model X's driving range on a full charge is an estimate based on EPA-rated consumption and can vary depending on driving conditions, climate, and vehicle settings. The exact range is not specified in the manual, but it is noted that the displayed range may decrease slightly over the first few months and gradually over time due to battery aging. For precise range details, consult the vehicle's touchscreen or refer to the \"Range Assurance\" section in the manual.",
+     "steps": [
+      {
+       "tool": "escalate",
+       "args": {
+        "reason": "it found no answer"
+       }
+      },
+      {
+       "tool": "search_manual",
+       "args": {
+        "query": "range on a full charge"
+       }
+      },
+      {
+       "tool": "check",
+       "args": {
+        "problems": 0
+       }
+      }
+     ],
+     "reason": "The candidate explicitly says the exact range is not specified in the manual, which matches the reference statement that the manual does not provide this information. The extra details about estimated range, battery aging, and checking the touchscreen do not give a mileage figure and do not conflict with the reference.",
+     "latency": 46.27
     }
    }
   }

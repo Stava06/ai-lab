@@ -1,4 +1,4 @@
-import { methods, percent, questions } from "../data.js";
+import { percent, questions } from "../data.js";
 
 // Written by hand. The measured numbers come from data.json
 const ABOUT = {
@@ -38,49 +38,40 @@ const ABOUT = {
     cons: ["Slowest, and reads the most text", "Sees only the pages the agent found, so it cannot fix a failed search", "The same model checks itself, so it can miss its own mistakes"],
     when: "When a wrong answer costs more than waiting, such as safety instructions or technical decisions.",
   },
+  G_cascade: {
+    how: "Full pages answers first. The question moves on to agent + checker only if there is a sign of risk: the first answer was \"I don't know\", or the question has two or more numbers. Both signs can be seen without knowing the right answer.",
+    pros: ["Close to the best score, with a much shorter typical wait", "No false claims in this test", "Two different searches, so one can find what the other missed"],
+    cons: ["Risky questions wait for both methods", "A confident mistake with no sign of risk gets through", "Can replace a right first answer with a wrong one"],
+    when: "Many everyday questions with a few hard ones. It saves little when most questions are hard.",
+  },
 };
 
-export function Approach({ method, title }) {
+export function AboutBody({ method }) {
   const about = ABOUT[method.id];
   if (!about) return null; // A new method without a text yet
   return (
-    <details className="about">
-      <summary>{title}</summary>
-      <div className="aboutBody">
-        <div className="how">
-          <h4>How it works</h4>
-          <p>{about.how}</p>
-          <h4>Measured in this project</h4>
-          <p>
-            Score {percent(method.score)}, false claims in {method.wrong} of {questions.length} answers,
-            median {method.latency.toFixed(1)} seconds.
-          </p>
-        </div>
-        <div>
-          <h4>Pros</h4>
-          <ul>{about.pros.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-        <div>
-          <h4>Cons</h4>
-          <ul>{about.cons.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-        <div className="how">
-          <h4>When to use it</h4>
-          <p>{about.when}</p>
-        </div>
+    <div className="aboutBody">
+      <div>
+        <h4>How it works</h4>
+        <p>{about.how}</p>
       </div>
-    </details>
-  );
-}
-
-export default function Approaches() {
-  return (
-    <section className="band"><div className="in">
-      <h2>How each method works</h2>
-      <p className="soft">Open a method to see how it works, its pros and cons, and when to use it.</p>
-      <div className="abouts">
-        {methods.map((m) => <Approach key={m.id} method={m} title={<><b>{m.title}</b><small>{m.note}</small></>} />)}
+      <div>
+        <h4>When to use it</h4>
+        <p>{about.when}</p>
       </div>
-    </div></section>
+      <div>
+        <h4>Pros</h4>
+        <ul>{about.pros.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h4>Cons</h4>
+        <ul>{about.cons.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+      <p className="soft wide">
+        Measured on {questions.length} questions: score {percent(method.score)}, false claims in {method.wrong},
+        median wait {method.latency.toFixed(1)} s, average {method.average.toFixed(1)} s,
+        about {Math.round(method.tokens).toLocaleString("en-US")} tokens read per question.
+      </p>
+    </div>
   );
 }

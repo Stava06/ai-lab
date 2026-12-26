@@ -235,9 +235,54 @@ F runs the agent, then checks its answer with the same local model in a new conv
 
 ---
 
+## 12. On new questions the agent loses its lead
+
+Runs `20261224-154255_holdout` (E, F) and `20261224-162136_holdout` (A to D2), 12 new questions, Claude as judge.
+
+| | A: no context | C: basic RAG | D1: hybrid, chunks | D2: hybrid, pages | E: agent | F: agent + checker |
+|---|---|---|---|---|---|---|
+| Score, main questions (20) | 21% | 76% | 73% | 83% | 92% | **98%** |
+| Score, new questions (12) | 21% | 75% | **79%** | 75% | 58% | 75% |
+| Hallucinated, new questions | 6/12 | 3/12 | 4/12 | 3/12 | 3/12 | **1/12** |
+| Median latency, new questions | 1.8 s | 5.4 s | 6.1 s | 12.4 s | 14.7 s | 44.9 s |
+
+- **The agent dropped the most,** from 92% to 58%. The simple methods moved by 8 points or less. A likely reason is that the agent was tuned on the main questions, but the new set also has more calculations.
+- **F no longer has the best score, but still has the fewest false claims** of the methods that use the manual.
+- **Methods fail in different places.** In h003 and h008 one search with the full question found the right page, and the agent's own searches did not. In h010 it was the other way around.
+- **Limits:** one question is worth 8 points here, so 75% against 79% means nothing.
+
+---
+
+## 13. A cascade gets close to the best score with less waiting
+
+Runs `20261224-164022` (main) and `20261224-170833_holdout` (new), commit `18e9673`, Claude as judge.
+
+G answers with D2 first. It sends the question to F only if D2 said "I don't know", or if the question has two or more numbers. A real system does not know the right answer, so the signs must be visible without it.
+
+| | D2: full pages | F: agent + checker | G: cascade |
+|---|---|---|---|
+| **Main questions (20):** score | 83% | **98%** | 96% |
+| Hallucinated | 1/20 | **0/20** | **0/20** |
+| Median / average latency | 9.5 / 9.4 s | 40.1 / 42.7 s | 12.4 / 33.4 s |
+| Avg input tokens | 2,893 | 8,506 | 7,375 |
+| Sent to F | - | - | 10/20 |
+| **New questions (12):** score | 75% | 75% | **83%** |
+| Hallucinated | 3/12 | **1/12** | **1/12** |
+| Sent to F | - | - | 9/12 |
+
+- **It works when most questions are easy.** Half of the main questions stayed in the cheap step, so the median wait is close to D2.
+- **It saves nothing when most questions look risky.** On the new questions 9 of 12 went to F and waited for both methods.
+- **A confident mistake gets through.** In q011 D2 answered only half of the question. There was no sign of risk, so it stayed.
+- **It can make things worse.** In h003 D2 was right, but the numbers rule sent the question to F, which was wrong.
+- **The numbers rule is too broad:** it sent on 4 main and 6 new questions, and D2 already had a full score on 6 of those 10. It was fixed before D2's results on the new questions were known, and not changed after.
+- **Limits:** the new-question latency of this run (median 53 s, average 81 s) is not reliable. The same calls took up to about 3 times longer than in F's own run, for a reason that was not checked. Adding the separate D2 and F times gives an average of about 56 s, against 50 s for F alone. The cascade was designed after seeing the main results, so its main score is optimistic.
+
+---
+
 ## Open questions
 
 - Does thinking help more when the model has retrieved manual text to reason over?
 - With D2's search unchanged, how much does a stronger answering model add?
 - Would a checker that can search again fix the cases where the agent opened the wrong pages?
-- How do methods A to D score on the new questions?
+- Is there a better sign of risk than "the question has numbers"? It sends on many questions the cheap method gets right.
+- Would checking the cheap answer directly, instead of starting over with the agent, save time?
