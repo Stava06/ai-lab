@@ -154,7 +154,9 @@ fieldset:disabled .run { cursor: default; }
 .pair .flow li + li::after { transform: rotate(135deg); margin: -7px 0 5px; }
 .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 20px; }
 .results p { margin-top: 8px; }
-.resultRow { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.resultRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; overflow-wrap: anywhere; }
+.resultRow .answer { flex: 1 0 100%; margin: 0; padding: 14px 16px; background: var(--blue-soft); border-radius: 8px; font-size: 18px; font-weight: 500; }
+.resultRow > span:not(.c, .num) { flex: 1 1 0; min-width: 0; }
 .resultRow b { font-weight: 600; margin-right: 8px; }
 .resultRow .num { margin-left: auto; font-size: 22px; }
 
