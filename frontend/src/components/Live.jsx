@@ -89,16 +89,18 @@ function Results({ question, items, cost, grading, onCheck }) {
     <div className="card results">
       <div>
         <h3>Results</h3>
-        {items.map((r) => (
+        {graded ? items.map((r) => (
           <div className="resultRow" key={r.id}>
-            {graded && <Mark verdict={r.grade.verdict} />}
-            <span><b>{r.title}</b> {graded && CORRECT_OR_NOT[r.grade.verdict]}</span>
-            {graded && r.grade.score !== null && <span className="num">{percent(r.grade.score)}</span>}
-            <Answer text={r.answer} />
+            <Mark verdict={r.grade.verdict} />
+            <span><b>{r.title}</b> {CORRECT_OR_NOT[r.grade.verdict]}</span>
+            {r.grade.score !== null && <span className="num">{percent(r.grade.score)}</span>}
           </div>
-        ))}
-        {!graded && <p className="soft">{grading ? "Claude is checking both answers" : "The answers were not checked yet."}</p>}
-        {!graded && !grading && <button className="check" onClick={onCheck}>Check with Claude (paid, a few cents or less)</button>}
+        )) : (
+          <>
+            <p className="soft">{grading ? "Claude is checking both answers" : "The answers were not checked yet."}</p>
+            {!grading && <button className="check" onClick={onCheck}>Check with Claude (paid, a few cents or less)</button>}
+          </>
+        )}
       </div>
       <div>
         <h3>{known ? "The correct answer" : "How it was checked"}</h3>

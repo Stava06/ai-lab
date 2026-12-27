@@ -136,6 +136,7 @@ fieldset:disabled .run { cursor: default; }
 .clock { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pair .who { margin-bottom: 10px; min-height: 26px; }
 .answer { white-space: pre-line; }
+.pair .answer { background: var(--track); border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
 .pair .log { list-style: none; padding: 0; font-size: 15px; }
 .log li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 6px 0; }
 .log li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gray); }
@@ -154,9 +155,7 @@ fieldset:disabled .run { cursor: default; }
 .pair .flow li + li::after { transform: rotate(135deg); margin: -7px 0 5px; }
 .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 20px; }
 .results p { margin-top: 8px; }
-.resultRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; overflow-wrap: anywhere; }
-.resultRow .answer { flex: 1 0 100%; margin: 0; padding: 14px 16px; background: var(--blue-soft); border-radius: 8px; font-size: 18px; font-weight: 500; }
-.resultRow > span:not(.c, .num) { flex: 1 1 0; min-width: 0; }
+.resultRow { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
 .resultRow b { font-weight: 600; margin-right: 8px; }
 .resultRow .num { margin-left: auto; font-size: 22px; }
 
